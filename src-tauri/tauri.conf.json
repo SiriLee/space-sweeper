@@ -39,6 +39,8 @@
       "icons/icon.ico"
     ],
     "copyright": "Copyright (c) 2026 SiriLee",
+    "publisher": "SiriLee",
+    "homepage": "https://github.com/SiriLee/space-sweeper",
     "category": "Utility",
     "shortDescription": "Lightweight, principle-driven Windows disk cleaner",
     "longDescription": "Space Sweeper scans 74 calibrated T1 cleanup rules, shows exactly what can be reclaimed, and cleans only after an explicit confirmation.",

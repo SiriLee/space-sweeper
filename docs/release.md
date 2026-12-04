@@ -109,6 +109,20 @@ Get-FileHash .\Space.Sweeper_0.3.0_x64-setup.exe -Algorithm SHA256
 - **自动更新**：安装版启动时静默检查一次清单，设置页可手动检查；用户确认后才下载安装。安装时应用自动退出，完成后由 NSIS 重新拉起，设置和历史保留。
 - **便携版**：不再分发；无安装器即无法自更新。
 
+### 6.1 手动删过安装目录后，重装提示“无法卸载”
+
+现象：重装时出现“已安装”页，选“安装前卸载”后弹“无法卸载！”。
+
+- 原因：是否“已安装”只看注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper`。卸载选项会执行该项 `UninstallString` 指向的 `<旧目录>\uninstall.exe`；目录被手工删除后执行失败，安装器回退到选择页。
+- 处理：选“请勿卸载”继续覆盖安装即可（目录重建、注册表重写，`%APPDATA%` 设置保留）；或先删除残留项再重装：
+
+  ```powershell
+  reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper" /f
+  ```
+
+- 自动更新不受影响：更新以 `/UPDATE` 参数运行，会直接跳过卸载步骤。
+- 页面上的“版本为 旧的”是 Tauri 中文语言串把 `older` / `unknown` 类别词代入，不代表版本号丢失。
+
 ## 7. 内测验收清单
 
 - [ ] 在非生产 Windows 10/11 虚拟机上安装成功，开始菜单出现 Space Sweeper。
