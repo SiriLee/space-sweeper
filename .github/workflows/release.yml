@@ -91,14 +91,14 @@ jobs:
           name: space-sweeper-${{ steps.version.outputs.version }}-windows
           if-no-files-found: error
           path: |
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/space-sweeper.exe
+            target/release/bundle/nsis/*.exe
+            target/release/space-sweeper.exe
 
       - name: Checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe"
-          $files += Get-Item "src-tauri/target/release/space-sweeper.exe"
+          $files = Get-ChildItem "target/release/bundle/nsis/*.exe"
+          $files += Get-Item "target/release/space-sweeper.exe"
           $lines = foreach ($file in $files) {
             $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"
