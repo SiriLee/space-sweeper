@@ -191,3 +191,11 @@ UI 同步：
 - **资产**：`Space.Sweeper_0.3.1_x64-setup.exe`（2,618,072 B）、`.sig`（444 B）、`latest.json`（2,102 B）、`checksums.txt`（101 B）。
 - **校验**：`sha256sum -c checksums.txt` OK；匿名 `latest.json` 版本为 `0.3.1`；key id 匹配，文件签名（blake2b-512 预哈希）与 trusted comment 签名均通过；`/releases/latest` 指向 `v0.3.1`。
 - **用途**：0.3.0 → 0.3.1 是第一次可实测的自动更新往返（0.3.0 已知上残余卸载键不影响 `/UPDATE` 路径）。
+
+### 9.3 v0.3.2 发版验证（更新守卫）
+
+- **范围**：启动时比对 `current_exe` 与注册表 `InstallLocation`，结果写入 `AppContext.installed`；不匹配的副本隐藏更新入口、跳过启动检查，设置页说明原因。文档同步纠正“卸载键 = 更新锚点”的删除边界。
+- **CI**：守卫提交 `443a74c` 的 run `47358716320` 全绿（Windows `cargo check` 覆盖注册表读取代码）；发版 run `47364431124`，4 分 28 秒全绿。
+- **资产**：`Space.Sweeper_0.3.2_x64-setup.exe`（2,619,917 B）、`.sig`（444 B）、`latest.json`（2,102 B）、`checksums.txt`（101 B）。
+- **校验**：`sha256sum -c` OK；匿名 `latest.json` 版本 `0.3.2`（含 `windows-x86_64` 与 `-nsis`）；key id 匹配，文件签名（blake2b-512）与 trusted comment 签名均通过；`/releases/latest` → `v0.3.2`。
+- **待实机**：正常安装后页头显示更新入口、日志为 `running from the registered installation`；把 exe 复制到其他目录启动后入口消失、日志为 `running outside the registered installation`。
