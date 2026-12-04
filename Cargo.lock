@@ -2992,7 +2992,7 @@ dependencies = [
 
 [[package]]
 name = "space-sweeper"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde",
@@ -3009,7 +3009,7 @@ dependencies = [
 
 [[package]]
 name = "space-sweeper-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde_json",
@@ -3020,7 +3020,7 @@ dependencies = [
 
 [[package]]
 name = "space-sweeper-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "globset",
