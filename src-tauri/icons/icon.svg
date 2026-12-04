@@ -1,0 +1,19 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="820" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="0.55" stop-color="#0E9F9A"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="52" y="52" width="920" height="920" rx="220" fill="url(#bg)"/>
+  <rect x="52" y="52" width="920" height="920" rx="220" fill="url(#shine)"/>
+  <path d="M 603 612 A 200 200 0 1 1 603 412" fill="none" stroke="#FFFFFF" stroke-width="86" stroke-linecap="round" opacity="0.97"/>
+  <path d="M 728 300 l 15 50 l 50 15 l -50 15 l -15 50 l -15 -50 l -50 -15 l 50 -15 z" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M 806 470 l 10 33 l 33 10 l -33 10 l -10 33 l -10 -33 l -33 -10 l 33 -10 z" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M 720 610 l 8 26 l 26 8 l -26 8 l -8 26 l -8 -26 l -26 -8 l 26 -8 z" fill="#FFFFFF" opacity="0.82"/>
+</svg>

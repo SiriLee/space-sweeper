@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatBytes } from "../../lib/format";
 import { countLabel } from "../../lib/i18n-format";
+import { formatBytes } from "../../lib/format";
 import { packSelection, type PackGroup } from "../../lib/selection";
 import { cn } from "../../lib/utils";
 import { PackIcon } from "../pack-icon";
@@ -34,20 +34,27 @@ export function PackRow({
   const hasPartial = group.rules.some(
     (rule) => !rule.error && rule.denied > 0 && rule.state !== "unscanned",
   );
-  const hasUnscanned = group.rules.some(
-    (rule) => !rule.error && rule.state === "unscanned",
-  );
+  const hasUnscanned = group.rules.some((rule) => !rule.error && rule.state === "unscanned");
   const hasOptIn = group.rules.some((rule) => rule.optIn && rule.bytes > 0);
   const checked: boolean | "indeterminate" =
-    summary.state === "all"
-      ? true
-      : summary.state === "partial"
-        ? "indeterminate"
-        : false;
+    summary.state === "all" ? true : summary.state === "partial" ? "indeterminate" : false;
+
+  // One status badge at most: pack rows summarize, rule rows explain.
+  const badge = hasRunning
+    ? { label: t("badges.running"), tone: "amber" as const }
+    : hasCancelled
+      ? { label: t("badges.cancelled"), tone: "neutral" as const }
+      : hasUnscanned && group.bytes === 0
+        ? { label: t("badges.unscanned"), tone: "neutral" as const }
+        : hasOptIn
+          ? { label: t("category.optIn"), tone: "amber" as const }
+          : hasPartial
+            ? { label: t("badges.partial"), tone: "neutral" as const }
+            : null;
 
   return (
     <div className="border-b border-border last:border-b-0">
-      <div className="flex min-h-[84px] items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5">
+      <div className="flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-subtle/40">
         <Checkbox
           checked={checked}
           disabled={summary.selectableCount === 0}
@@ -61,32 +68,18 @@ export function PackRow({
         <button
           type="button"
           onClick={onToggleExpanded}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
           aria-expanded={expanded}
           aria-controls={`pack-panel-${group.pack}`}
         >
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[14.5px] font-semibold tracking-tight text-fg">
+              <span className="text-[13.5px] font-medium text-fg">
                 {t(`packs.${group.pack}`)}
               </span>
-              {hasRunning ? (
-                <Badge tone="amber">{t("badges.running")}</Badge>
-              ) : null}
-              {hasCancelled ? (
-                <Badge tone="neutral">{t("badges.cancelled")}</Badge>
-              ) : null}
-              {hasOptIn ? (
-                <Badge tone="amber">{t("category.optIn")}</Badge>
-              ) : null}
-              {hasPartial ? (
-                <Badge tone="neutral">{t("badges.partial")}</Badge>
-              ) : null}
-              {hasUnscanned && group.bytes === 0 ? (
-                <Badge tone="red">{t("badges.unscanned")}</Badge>
-              ) : null}
+              {badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null}
             </span>
-            <span className="mt-1 block text-[11.5px] text-subtle">
+            <span className="mt-0.5 block text-[11px] text-subtle">
               {group.rules.length === 0
                 ? t("category.noRules")
                 : `${countLabel(t, locale, "files", group.files)} · ${countLabel(
@@ -98,34 +91,21 @@ export function PackRow({
             </span>
           </span>
 
-          <span className="shrink-0 text-right">
-            <span
-              className={cn(
-                "tabular block text-[14px] font-semibold",
-                group.bytes > 0 ? "text-fg" : "text-subtle",
-              )}
-            >
-              {group.bytes > 0
-                ? formatBytes(group.bytes, locale)
-                : hasPartial
-                  ? t("category.partialClean")
-                  : t("category.clean")}
-            </span>
+          <span className="shrink-0">
+            {group.bytes > 0 ? (
+              <span className="tabular text-[13px] font-medium">
+                {formatBytes(group.bytes, locale)}
+              </span>
+            ) : (
+              <span className="text-[11.5px] text-subtle">
+                {hasPartial ? t("category.partialClean") : t("category.clean")}
+              </span>
+            )}
           </span>
-        </button>
 
-        <button
-          type="button"
-          onClick={onToggleExpanded}
-          disabled={group.rules.length === 0}
-          aria-expanded={expanded}
-          aria-controls={`pack-panel-${group.pack}`}
-          aria-label={expanded ? t("category.collapse") : t("category.expand")}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-subtle transition-colors hover:bg-surface-subtle hover:text-fg disabled:opacity-30"
-        >
           <ChevronDown
             className={cn(
-              "h-4 w-4 transition-transform duration-200",
+              "h-3.5 w-3.5 shrink-0 text-subtle transition-transform duration-200",
               expanded ? "rotate-180" : "rotate-0",
             )}
           />
@@ -135,14 +115,14 @@ export function PackRow({
       {expanded ? (
         <div
           id={`pack-panel-${group.pack}`}
-          className="border-t border-border/70 bg-surface-subtle/45 px-4 pb-2 pt-1 sm:px-5"
+          className="border-t border-border bg-surface-subtle/50 px-4 pb-2 pt-1"
         >
           {group.domains.length === 0 ? (
             <p className="py-4 text-[12px] text-subtle">{t("category.noRules")}</p>
           ) : (
             group.domains.map((domain) => (
               <section key={domain.domain} className="pt-2.5">
-                <h4 className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-subtle">
+                <h4 className="mb-0.5 px-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-subtle">
                   {t(`domains.${domain.domain}`, { defaultValue: domain.domain })}
                 </h4>
                 <ul>

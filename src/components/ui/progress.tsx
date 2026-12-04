@@ -20,8 +20,8 @@ const toneClass: Record<Exclude<Tone, "auto">, string> = {
 
 function resolveTone(value: number, tone: Tone): string {
   if (tone !== "auto") return toneClass[tone];
-  if (value >= 95) return toneClass.danger;
-  if (value >= 85) return toneClass.amber;
+  if (value >= 97) return toneClass.danger;
+  if (value >= 90) return toneClass.amber;
   return toneClass.primary;
 }
 
@@ -36,14 +36,14 @@ export const Progress = forwardRef<
       value={clamped}
       className={cn(
         "relative w-full overflow-hidden rounded-full bg-track",
-        size === "sm" ? "h-1.5" : "h-2",
+        size === "sm" ? "h-1" : "h-1.5",
         className,
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         className={cn(
-          "h-full w-full rounded-full transition-transform duration-300 ease-out",
+          "h-full w-full rounded-full transition-transform duration-500 ease-out",
           resolveTone(clamped, tone),
         )}
         style={{ transform: `translateX(-${100 - clamped}%)` }}

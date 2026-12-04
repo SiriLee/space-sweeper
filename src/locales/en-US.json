@@ -48,26 +48,27 @@
     "appName": "Space Sweeper"
   },
   "idle": {
-    "title": "Keep your disk at a healthy level",
-    "subtitle": "Scan 74 calibrated cleanup rules and see exactly what can be reclaimed safely.",
+    "title": "Disk cleanup",
+    "subtitle": "Scan temporary files and caches, then choose what to remove.",
     "scanCta": "Scan now",
     "scanAgain": "Scan again",
-    "manualNote": "Manual only: no background service, no startup entry, no automatic cleaning.",
+    "manualNote": "Manual only",
     "lastScan": "Last scan: {{time}}",
     "neverScanned": "No scans yet",
-    "lastFound": "{{size}} was reclaimable then",
+    "lastFound": "{{size}} found then",
     "rulesLabel": "{{count}} rules",
     "systemDisk": "System disk",
     "free": "free",
     "used": "used",
-    "total": "{{size}} total"
+    "total": "{{size}} total",
+    "otherDisks": "Other disks"
   },
   "scan": {
     "title": "Scanning",
     "phase": {
       "resolving": "Resolving paths…",
-      "scanning": "Scanning…",
-      "finalizing": "Finalizing…"
+      "scanning": "Reading files…",
+      "finalizing": "Summarizing…"
     },
     "current": "Current: {{rule}}",
     "discovered": "Discovered",
@@ -83,30 +84,31 @@
   },
   "results": {
     "title": "Scan complete",
-    "reclaimable": "Can be cleaned",
+    "reclaimable": "To clean",
     "selected": "{{size}} selected",
-    "scanSummary": "{{rules}} matched · {{files}}",
+    "scanSummary": "{{rules}} · {{files}}",
     "scanTime": "{{time}}",
-    "breakdown": "By category",
+    "breakdown": "Categories",
     "rescan": "Rescan",
     "clean": "Clean",
     "cleanSelected": "Clean {{size}}",
-    "nothingFound": "All clean",
-    "nothingFoundHint": "None of the 74 rules found anything to clean. Your disk may already be in good shape.",
+    "nothingFound": "Nothing to clean",
+    "nothingFoundHint": "None of the 74 rules found anything to reclaim.",
     "partial": "Some locations are not accessible",
     "partialHint": "{{count}} entries were skipped due to permissions. Restart as administrator for a complete scan.",
     "cancelledTitle": "Scan cancelled",
-    "cancelledBody": "Only the part completed before cancelling is shown. Run another scan for a full picture.",
+    "cancelledBody": "Only the part completed before cancelling is shown.",
     "adminBannerTitle": "System locations are hidden",
-    "adminBannerBody": "Standard permissions cannot read Windows temp folders and update caches. Restart as administrator to complete the scan.",
+    "adminBannerBody": "Standard permissions cannot read some system locations.",
     "adminBannerAction": "Restart as administrator",
-    "ownerHint": "Running: {{name}}. Related rules were skipped; close them and scan again.",
+    "ownerHint": "{{name}} is running; related rules were skipped.",
     "unscannedHint": "{{count}} rules could not be read at all and are excluded from the total.",
     "selectedOfTotal": "{{selected}} selected of {{total}}",
     "cleanDisabled": "Nothing selected to clean",
-    "selectAll": "Select all rules",
-    "clearSelection": "Clear selection",
-    "warningsTitle": "Scan notes ({{count}})"
+    "selectAll": "Select all",
+    "clearSelection": "Clear",
+    "warningsTitle": "Scan notes ({{count}})",
+    "ofTotal": "/ {{total}} total"
   },
   "category": {
     "clean": "Nothing to clean",
@@ -170,7 +172,7 @@
   },
   "cleaning": {
     "title": "Cleaning",
-    "subtitle": "Keep this window open. Files are being deleted one by one.",
+    "subtitle": "Deleting the selected files.",
     "current": "Current: {{rule}}",
     "removed": "{{count}} files deleted",
     "removedLabel": "Files deleted",
@@ -202,11 +204,12 @@
     "samples": "Samples",
     "noFailures": "No failures.",
     "backToResults": "Back to results",
-    "freedOfSelected": "{{freed}} freed of {{selected}} selected"
+    "freedOfSelected": "{{freed}} freed of {{selected}} selected",
+    "ofSelected": "/ {{selected}} selected"
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Everything is stored locally and never uploaded.",
+    "subtitle": "All settings are stored locally.",
     "language": "Language",
     "languageSystem": "Follow system",
     "languageZh": "简体中文",
@@ -245,25 +248,29 @@
     "ignored": "{{value}} skipped",
     "ignoredNone": "Nothing skipped",
     "adminNeeded": "Admin required",
-    "details": "View details",
-    "warnings": "Scan notes {{value}}"
+    "details": "Scan details",
+    "warnings": "Scan notes {{value}}",
+    "running": "{{value}} running"
   },
   "ignored": {
     "title": "Skipped items",
-    "subtitle": "These items were not cleaned or deleted.",
+    "subtitle": "Permissions, running apps, notes and skipped items.",
     "denied": "Entries without permission",
     "protected": "Entries stopped by protected patterns",
     "reparse": "Links and reparse points skipped",
     "unscanned": "Rules that could not be read",
     "running": "Rules skipped because an app is running",
-    "empty": "Nothing to skip.",
+    "empty": "Nothing to report.",
     "warningsTitle": "Scan notes",
     "warnings": {
       "recycle_corrupt_items": "Damaged Recycle Bin entries (missing $R payload); {{count}} rule(s) affected",
       "measure_logical_fallback": "Allocation size unavailable; {{count}} rule(s) use logical size",
       "resolution_error": "{{count}} rule(s) failed path resolution",
       "unknown": "Scan note"
-    }
+    },
+    "permission": "Permissions",
+    "skipped": "Skipped",
+    "runningTitle": "Running"
   },
   "state": {
     "hit": "Reclaimable",

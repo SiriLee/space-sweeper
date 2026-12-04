@@ -1,4 +1,4 @@
-import { Languages, Settings, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { Languages, Settings, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { backend, toAppError } from "../lib/backend";
 import { resolveLanguage } from "../locales";
 import { useAppStore } from "../store/app";
-import { Badge } from "./ui/badge";
+import { BrandMark } from "./brand-mark";
 import { Button } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
@@ -47,37 +47,26 @@ export function Header({ onOpenSettings }: { onOpenSettings: () => void }) {
 
   return (
     <header className="relative z-20 shrink-0">
-      <div className="mx-auto flex h-16 w-full max-w-[1040px] items-center gap-3 px-5 sm:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-[linear-gradient(135deg,#0b6bcb_0%,#38bdf8_100%)] text-white shadow-[0_8px_18px_-10px_rgba(11,107,203,0.9)]">
-            <Sparkles className="h-[18px] w-[18px]" strokeWidth={2} />
-          </div>
-          <div className="min-w-0">
-            <div className="truncate text-[14px] font-semibold tracking-tight">
-              {t("header.appName")}
-            </div>
-            <div className="hidden truncate text-[11px] text-subtle sm:block">
-              {t("app.tagline")}
-            </div>
-          </div>
-        </div>
+      <div className="mx-auto flex h-14 w-full max-w-[960px] items-center gap-2.5 px-6">
+        <BrandMark size={26} decorative />
+        <span className="text-[13.5px] font-semibold tracking-[-0.01em]">
+          {t("header.appName")}
+        </span>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               {elevated ? (
-                <span className="inline-flex">
-                  <Badge tone="green" className="gap-1.5 px-2.5 py-1">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    {t("header.admin")}
-                  </Badge>
+                <span className="inline-flex items-center gap-1.5 px-2.5 text-[11.5px] text-subtle">
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                  {t("header.admin")}
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={requestElevation}
                   disabled={elevating}
-                  className="inline-flex items-center gap-1.5 rounded-badge border border-amber/20 bg-amber-soft px-2.5 py-1 text-[11px] font-medium text-amber transition-colors hover:brightness-95 disabled:opacity-60"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-btn px-2.5 text-[11.5px] text-muted transition-colors hover:bg-surface-subtle hover:text-fg disabled:opacity-60"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
                   {t("header.standard")}
@@ -89,6 +78,8 @@ export function Header({ onOpenSettings }: { onOpenSettings: () => void }) {
             </TooltipContent>
           </Tooltip>
 
+          <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -99,7 +90,7 @@ export function Header({ onOpenSettings }: { onOpenSettings: () => void }) {
                 aria-label={t("header.language")}
               >
                 <Languages className="h-4 w-4" />
-                <span className="text-[11px] font-semibold tracking-wide">
+                <span className="text-[11.5px] font-medium">
                   {language === "zh-CN" ? "中" : "EN"}
                 </span>
               </Button>
@@ -115,7 +106,7 @@ export function Header({ onOpenSettings }: { onOpenSettings: () => void }) {
                 onClick={onOpenSettings}
                 aria-label={t("header.settings")}
               >
-                <Settings className="h-[18px] w-[18px]" />
+                <Settings className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t("header.settings")}</TooltipContent>

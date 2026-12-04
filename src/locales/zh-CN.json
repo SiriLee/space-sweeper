@@ -43,26 +43,27 @@
     "appName": "Space Sweeper"
   },
   "idle": {
-    "title": "让磁盘回到干净水位",
-    "subtitle": "扫描 74 条经过校准的清理规则，看清哪些空间可以安全回收。",
+    "title": "磁盘清理",
+    "subtitle": "扫描临时文件与缓存，选择要清理的内容。",
     "scanCta": "开始扫描",
     "scanAgain": "重新扫描",
-    "manualNote": "仅手动触发：不常驻后台，不开机自启，不自动清理。",
+    "manualNote": "仅手动触发",
     "lastScan": "上次扫描：{{time}}",
     "neverScanned": "还没有扫描记录",
-    "lastFound": "当时可清理 {{size}}",
+    "lastFound": "当时发现 {{size}}",
     "rulesLabel": "{{count}} 条规则",
     "systemDisk": "系统盘",
     "free": "可用",
     "used": "已用",
-    "total": "共 {{size}}"
+    "total": "共 {{size}}",
+    "otherDisks": "其他磁盘"
   },
   "scan": {
     "title": "正在扫描",
     "phase": {
       "resolving": "正在解析路径…",
-      "scanning": "正在扫描…",
-      "finalizing": "正在汇总…"
+      "scanning": "正在读取文件…",
+      "finalizing": "正在汇总结果…"
     },
     "current": "当前：{{rule}}",
     "discovered": "已发现",
@@ -78,30 +79,31 @@
   },
   "results": {
     "title": "扫描完成",
-    "reclaimable": "可清理",
+    "reclaimable": "将清理",
     "selected": "已选 {{size}}",
-    "scanSummary": "{{rules}}命中 · {{files}}",
+    "scanSummary": "{{rules}} · {{files}}",
     "scanTime": "用时 {{time}}",
-    "breakdown": "按类别查看",
+    "breakdown": "分类",
     "rescan": "重新扫描",
     "clean": "清理",
     "cleanSelected": "清理 {{size}}",
-    "nothingFound": "很干净",
-    "nothingFoundHint": "这 74 条规则没有发现可清理的内容。磁盘可能本来就很整洁。",
+    "nothingFound": "没有可清理的内容",
+    "nothingFoundHint": "74 条规则均未发现可回收内容。",
     "partial": "部分项目无法访问",
     "partialHint": "有 {{count}} 个条目因权限不足被跳过；以管理员身份重启后可以完整扫描。",
     "cancelledTitle": "扫描已取消",
-    "cancelledBody": "这里只包含取消前已经完成的部分。重新扫描可获得完整结果。",
+    "cancelledBody": "仅显示取消前已完成的部分。",
     "adminBannerTitle": "系统项目前不可见",
-    "adminBannerBody": "标准权限无法读取 Windows 临时目录、更新缓存等位置。以管理员身份重启可补全扫描。",
+    "adminBannerBody": "标准权限无法读取部分系统位置。",
     "adminBannerAction": "以管理员身份重启",
-    "ownerHint": "运行中：{{name}}。相关规则已跳过，关闭后重新扫描即可清理。",
+    "ownerHint": "{{name}} 正在运行，相关规则已跳过。",
     "unscannedHint": "{{count}} 条规则完全无法读取，未计入总量。",
     "selectedOfTotal": "选中 {{selected}} / 共 {{total}}",
-    "cleanDisabled": "没有选中可清理的内容",
-    "selectAll": "全选所有规则",
-    "clearSelection": "清空选择",
-    "warningsTitle": "扫描提示（{{count}}）"
+    "cleanDisabled": "没有可清理的选中项",
+    "selectAll": "全选",
+    "clearSelection": "取消全选",
+    "warningsTitle": "扫描提示（{{count}}）",
+    "ofTotal": "/ 共 {{total}}"
   },
   "category": {
     "clean": "无需清理",
@@ -165,7 +167,7 @@
   },
   "cleaning": {
     "title": "正在清理",
-    "subtitle": "请保持窗口打开，正在逐个删除选中的文件。",
+    "subtitle": "正在删除选中的文件。",
     "current": "当前：{{rule}}",
     "removed": "已删除 {{count}} 个文件",
     "removedLabel": "已删除文件",
@@ -197,11 +199,12 @@
     "samples": "样本",
     "noFailures": "没有失败项。",
     "backToResults": "返回结果",
-    "freedOfSelected": "释放 {{freed}} / 选中 {{selected}}"
+    "freedOfSelected": "释放 {{freed}} / 选中 {{selected}}",
+    "ofSelected": "/ 共选中 {{selected}}"
   },
   "settings": {
     "title": "设置",
-    "subtitle": "所有设置都保存在本机，不会上传。",
+    "subtitle": "所有设置仅保存在本机。",
     "language": "语言",
     "languageSystem": "跟随系统",
     "languageZh": "简体中文",
@@ -240,25 +243,29 @@
     "ignored": "跳过 {{value}} 项",
     "ignoredNone": "没有跳过项",
     "adminNeeded": "需要管理员",
-    "details": "查看详情",
-    "warnings": "扫描提示 {{value}}"
+    "details": "扫描详情",
+    "warnings": "扫描提示 {{value}}",
+    "running": "运行中 {{value}}"
   },
   "ignored": {
     "title": "已跳过项目",
-    "subtitle": "这些内容没有被清理，也不会被删除。",
+    "subtitle": "权限、运行中、提示与跳过项。",
     "denied": "权限不足的条目",
     "protected": "受保护规则拦下的条目",
     "reparse": "跳过链接与重解析点",
     "unscanned": "无法读取的规则",
     "running": "因应用运行中跳过的规则",
-    "empty": "没有需要跳过的条目。",
+    "empty": "没有需要说明的项目。",
     "warningsTitle": "扫描提示",
     "warnings": {
       "recycle_corrupt_items": "回收站存在损坏项（缺少 $R 负载），已跳过 {{count}} 条规则",
       "measure_logical_fallback": "分配大小不可用，{{count}} 条规则使用逻辑大小",
       "resolution_error": "{{count}} 条规则的路径解析失败",
       "unknown": "扫描提示"
-    }
+    },
+    "permission": "权限",
+    "skipped": "跳过项",
+    "runningTitle": "运行中"
   },
   "state": {
     "hit": "可清理",

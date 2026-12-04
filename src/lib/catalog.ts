@@ -10,19 +10,22 @@ import {
 import type { Pack } from "../types";
 import { PACK_ORDER } from "./order";
 
+/**
+ * Category metadata. Categories are intentionally monochrome: the icon shape
+ * carries the meaning, and the single teal accent is reserved for actions and
+ * selection, not for decoration.
+ */
 export interface PackMeta {
   icon: LucideIcon;
-  tintVar: string;
-  softVar: string;
 }
 
 export const PACK_META: Record<Pack, PackMeta> = {
-  core: { icon: MonitorCog, tintVar: "--pack-core", softVar: "--pack-core-soft" },
-  browser: { icon: Globe, tintVar: "--pack-browser", softVar: "--pack-browser-soft" },
-  dev: { icon: SquareTerminal, tintVar: "--pack-dev", softVar: "--pack-dev-soft" },
-  app: { icon: Boxes, tintVar: "--pack-app", softVar: "--pack-app-soft" },
-  cloud: { icon: Cloud, tintVar: "--pack-cloud", softVar: "--pack-cloud-soft" },
-  virt: { icon: HardDrive, tintVar: "--pack-virt", softVar: "--pack-virt-soft" },
+  core: { icon: MonitorCog },
+  browser: { icon: Globe },
+  dev: { icon: SquareTerminal },
+  app: { icon: Boxes },
+  cloud: { icon: Cloud },
+  virt: { icon: HardDrive },
 };
 
 export { PACK_ORDER };

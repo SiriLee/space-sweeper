@@ -4,11 +4,11 @@ import { useTranslation } from "react-i18next";
 import { formatBytes, formatDateTime, formatNumber } from "../../lib/format";
 import { countLabel } from "../../lib/i18n-format";
 import { isRuleCleanable } from "../../lib/selection";
+import { cn } from "../../lib/utils";
 import type { RuleScan } from "../../types";
 import { Badge, type BadgeProps } from "../ui/badge";
 import { Checkbox } from "../ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { cn } from "../../lib/utils";
 
 interface BadgeSpec {
   key: string;
@@ -19,13 +19,13 @@ interface BadgeSpec {
 function PathStateDot({ state }: { state: RuleScan["resolved"][number]["state"] }) {
   const color =
     state === "ok"
-      ? "bg-emerald"
+      ? "bg-primary"
       : state === "partial"
         ? "bg-amber"
         : state === "denied"
           ? "bg-danger"
           : "bg-subtle";
-  return <span className={cn("mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full", color)} />;
+  return <span className={cn("mt-[6px] h-1 w-1 shrink-0 rounded-full", color)} />;
 }
 
 export function RuleRow({
@@ -49,11 +49,7 @@ export function RuleRow({
   if (rule.ownerRunning) {
     badges.push({ key: "running", label: t("badges.running"), tone: "amber" });
   }
-  if (cancelled) {
-    badges.push({ key: "cancelled", label: t("badges.cancelled"), tone: "neutral" });
-  } else if (rule.state === "unscanned") {
-    badges.push({ key: "unscanned", label: t("badges.unscanned"), tone: "red" });
-  } else if (rule.requiresAdmin && !elevated) {
+  if (rule.state === "hit" && rule.requiresAdmin && !elevated) {
     badges.push({ key: "admin", label: t("badges.admin"), tone: "amber" });
   }
   if (rule.denied > 0 && rule.state !== "unscanned" && !cancelled) {
@@ -71,18 +67,18 @@ export function RuleRow({
     : rule.ownerRunning
       ? t("rule.ownerRunning", { name: rule.ownerRunning })
       : rule.state === "unscanned"
-      ? t("rule.unscanned")
-      : rule.requiresAdmin && !elevated
-        ? t("rule.requiresAdmin")
-        : rule.state === "absent"
-          ? t("rule.absent")
-          : rule.state === "empty" && rule.denied > 0
-            ? t("rule.partialEmpty")
-            : rule.state === "empty"
-              ? t("rule.empty")
-              : rule.state === "hit" && rule.bytes <= 0
+        ? t("rule.unscanned")
+        : rule.requiresAdmin && !elevated
+          ? t("rule.requiresAdmin")
+          : rule.state === "absent"
+            ? t("rule.absent")
+            : rule.state === "empty" && rule.denied > 0
+              ? t("rule.partialEmpty")
+              : rule.state === "empty"
                 ? t("rule.empty")
-                : null;
+                : rule.state === "hit" && rule.bytes <= 0
+                  ? t("rule.empty")
+                  : null;
 
   const checkbox = (
     <Checkbox
@@ -90,7 +86,7 @@ export function RuleRow({
       disabled={!cleanable}
       onCheckedChange={() => onToggle()}
       aria-label={t(`rules.${rule.ruleId}`, { defaultValue: rule.ruleId })}
-      className="mt-0.5"
+      className="mt-[3px]"
     />
   );
 
@@ -98,41 +94,26 @@ export function RuleRow({
     ? t("state.cancelled")
     : rule.state === "empty" && rule.denied > 0
       ? t("state.emptyPartial")
-      : t(`state.${rule.state}`, { defaultValue: rule.state });
-  const detailStats: { label: string; value: string }[] = [
-    { label: t("rule.age", { age: countLabel(t, locale, "days", rule.ageDays) }), value: "" },
-    { label: countLabel(t, locale, "files", rule.files), value: "" },
+      : rule.state === "empty"
+        ? "—"
+        : t(`state.${rule.state}`, { defaultValue: rule.state });
+
+  const facts = [
+    t("rule.age", { age: countLabel(t, locale, "days", rule.ageDays) }),
+    countLabel(t, locale, "files", rule.files),
   ];
-  if (rule.emptyDirs > 0) {
-    detailStats.push({
-      label: countLabel(t, locale, "folders", rule.emptyDirs),
-      value: "",
-    });
-  }
-  if (rule.denied > 0) {
-    detailStats.push({
-      label: t("rule.denied", { value: formatNumber(rule.denied, locale) }),
-      value: "",
-    });
-  }
+  if (rule.emptyDirs > 0) facts.push(countLabel(t, locale, "folders", rule.emptyDirs));
+  if (rule.denied > 0) facts.push(t("rule.denied", { value: formatNumber(rule.denied, locale) }));
   if (rule.protectedSkipped > 0) {
-    detailStats.push({
-      label: t("rule.protected", { value: formatNumber(rule.protectedSkipped, locale) }),
-      value: "",
-    });
+    facts.push(t("rule.protected", { value: formatNumber(rule.protectedSkipped, locale) }));
   }
   if (rule.reparseSkipped > 0) {
-    detailStats.push({
-      label: t("rule.linksSkipped", {
-        links: countLabel(t, locale, "links", rule.reparseSkipped),
-      }),
-      value: "",
-    });
+    facts.push(t("rule.linksSkipped", { links: countLabel(t, locale, "links", rule.reparseSkipped) }));
   }
 
   return (
-    <li className="border-b border-border/70 last:border-b-0">
-      <div className="flex items-start gap-3 py-2.5 pr-1">
+    <li className="border-b border-border/60 last:border-b-0">
+      <div className="group/rule flex items-start gap-2.5 py-2 pr-1">
         {disabledReason ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -148,7 +129,7 @@ export function RuleRow({
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
-                "text-[13px] font-medium leading-5",
+                "text-[12.5px] font-medium leading-5",
                 cleanable ? "text-fg" : "text-muted",
               )}
             >
@@ -170,17 +151,12 @@ export function RuleRow({
           ) : null}
         </div>
 
-        <div className="shrink-0 text-right">
+        <div className="shrink-0 pt-px text-right">
           {rule.state === "hit" && rule.bytes > 0 ? (
-            <div className="tabular text-[13px] font-semibold">{formatBytes(rule.bytes, locale)}</div>
+            <div className="tabular text-[12.5px] font-medium">{formatBytes(rule.bytes, locale)}</div>
           ) : (
             <div className="text-[11px] text-subtle">{stateLabel}</div>
           )}
-          {rule.state === "hit" && rule.bytes > 0 ? (
-            <div className="tabular text-[10.5px] text-subtle">
-              {formatNumber(rule.files, locale)}
-            </div>
-          ) : null}
         </div>
 
         <Tooltip>
@@ -190,7 +166,10 @@ export function RuleRow({
               onClick={() => setDetailsOpen((value) => !value)}
               aria-expanded={detailsOpen}
               aria-label={detailsOpen ? t("rule.hideDetails") : t("rule.details")}
-              className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md text-subtle transition-colors hover:bg-surface-subtle hover:text-fg"
+              className={cn(
+                "-mr-1 grid h-6 w-6 shrink-0 place-items-center rounded-md text-subtle transition-[opacity,background-color,color] hover:bg-surface hover:text-fg focus-visible:opacity-100 group-hover/rule:opacity-100",
+                detailsOpen ? "opacity-100" : "opacity-0",
+              )}
             >
               <Info
                 className={cn(
@@ -205,16 +184,16 @@ export function RuleRow({
       </div>
 
       {detailsOpen ? (
-        <div className="mb-3 ml-7 rounded-lg border border-border/80 bg-surface/70 p-3">
+        <div className="mb-2 ml-6 rounded-lg border border-border/70 bg-surface px-3 py-2.5">
           {rule.optIn ? (
-            <p className="mb-2 flex items-start gap-2 rounded-md bg-amber-soft px-2.5 py-2 text-[11px] leading-5 text-amber">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p className="mb-1.5 flex items-start gap-1.5 text-[11px] leading-5 text-amber">
+              <Info className="mt-0.5 h-3 w-3 shrink-0" />
               {t("rule.optIn")}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
-            {detailStats.map((stat) => (
-              <span key={stat.label}>{stat.label}</span>
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px] text-subtle">
+            {facts.map((fact, index) => (
+              <span key={`${index}-${fact}`}>{fact}</span>
             ))}
             {rule.newestWrite ? (
               <span>
@@ -225,29 +204,28 @@ export function RuleRow({
             ) : null}
           </div>
 
-          <div className="mt-2.5 border-t border-border/70 pt-2.5">
-            <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-subtle">
-              {t("rule.paths")}
+          {rule.resolved.length > 0 ? (
+            <div className="mt-2 border-t border-border/70 pt-2">
+              <ul className="space-y-0.5">
+                {rule.resolved.slice(0, 5).map((path) => (
+                  <li key={`${path.pattern}|${path.path}`} className="flex items-start gap-1.5">
+                    <PathStateDot state={path.state} />
+                    <code
+                      className="min-w-0 truncate font-mono text-[10.5px] text-muted"
+                      title={`${path.pattern} → ${path.path}`}
+                    >
+                      {path.path}
+                    </code>
+                  </li>
+                ))}
+              </ul>
+              {rule.resolved.length > 5 ? (
+                <p className="mt-1 text-[10.5px] text-subtle">
+                  {t("rule.pathsMore", { count: rule.resolved.length - 5 })}
+                </p>
+              ) : null}
             </div>
-            <ul className="space-y-1">
-              {rule.resolved.slice(0, 5).map((path) => (
-                <li key={`${path.pattern}|${path.path}`} className="flex items-start gap-2">
-                  <PathStateDot state={path.state} />
-                  <code
-                    className="min-w-0 truncate text-[11px] text-muted"
-                    title={`${path.pattern} → ${path.path}`}
-                  >
-                    {path.path}
-                  </code>
-                </li>
-              ))}
-            </ul>
-            {rule.resolved.length > 5 ? (
-              <p className="mt-1.5 text-[10.5px] text-subtle">
-                {t("rule.pathsMore", { count: rule.resolved.length - 5 })}
-              </p>
-            ) : null}
-          </div>
+          ) : null}
         </div>
       ) : null}
     </li>

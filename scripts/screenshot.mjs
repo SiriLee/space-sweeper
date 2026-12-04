@@ -93,7 +93,7 @@ try {
   await page.waitForFunction(
     () => {
       const text = document.body.innerText.toLowerCase();
-      return text.includes("可清理") && !text.includes("正在扫描");
+      return text.includes("将清理") && !text.includes("正在扫描");
     },
     undefined,
     { timeout: 20000 },
@@ -108,6 +108,8 @@ try {
     await windowsRow.click();
     await page.waitForTimeout(400);
     await shot("screenshot-expanded");
+    await windowsRow.click();
+    await page.waitForTimeout(300);
   }
 
   const settingsButton = page.getByRole("button", { name: /设置/ }).first();
@@ -120,7 +122,7 @@ try {
   }
 
   // Confirm + summary flow (mock backend; never touches real files).
-  const cleanButton = page.getByRole("button", { name: /^清理 / }).first();
+  const cleanButton = page.getByRole("button", { name: "清理", exact: true }).first();
   if (await cleanButton.count()) {
     await cleanButton.click();
     await page.waitForTimeout(400);
@@ -156,7 +158,7 @@ try {
   await page.waitForFunction(
     () => {
       const text = document.body.innerText.toLowerCase();
-      return text.includes("can be cleaned") && !text.includes("scanning");
+      return text.includes("to clean") && !text.includes("scanning");
     },
     undefined,
     { timeout: 20000 },

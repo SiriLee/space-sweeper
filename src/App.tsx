@@ -70,7 +70,7 @@ export default function App() {
               <LoaderCircle className="h-6 w-6 animate-spin" />
             </div>
           ) : (
-            <div className="mx-auto w-full max-w-[1040px] px-5 sm:px-8">
+            <div className="mx-auto w-full max-w-[960px] px-6">
               {phase === "idle" ? <IdleView /> : null}
               {phase === "scanning" ? <ScanningView /> : null}
               {phase === "results" ? <ResultsView /> : null}
@@ -86,13 +86,15 @@ export default function App() {
         <Toaster
           theme={resolvedTheme}
           position="bottom-right"
-          richColors
-          closeButton
-          offset={88}
+          offset={72}
           toastOptions={{
             style: {
-              borderRadius: "12px",
+              borderRadius: "10px",
+              border: "1px solid var(--ss-border)",
+              background: "var(--ss-surface)",
+              color: "var(--ss-fg)",
               fontFamily: "inherit",
+              fontSize: "12.5px",
             },
           }}
         />

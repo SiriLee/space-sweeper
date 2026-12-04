@@ -68,19 +68,19 @@ export function CleanConfirmDialog({
 
         <div className="grid grid-cols-3 gap-2 rounded-btn border border-border bg-surface-subtle p-3">
           <div>
-            <div className="text-[10.5px] uppercase tracking-wide text-subtle">{t("clean.size")}</div>
-            <div className="tabular mt-0.5 text-[14px] font-semibold text-emerald">
+            <div className="text-[10.5px] text-subtle">{t("clean.size")}</div>
+            <div className="tabular mt-0.5 text-[14px] font-semibold text-primary">
               {formatBytes(totals.bytes, locale)}
             </div>
           </div>
           <div>
-            <div className="text-[10.5px] uppercase tracking-wide text-subtle">{t("clean.files")}</div>
+            <div className="text-[10.5px] text-subtle">{t("clean.files")}</div>
             <div className="tabular mt-0.5 text-[14px] font-semibold">
               {formatNumber(totals.files, locale)}
             </div>
           </div>
           <div>
-            <div className="text-[10.5px] uppercase tracking-wide text-subtle">{t("clean.rules")}</div>
+            <div className="text-[10.5px] text-subtle">{t("clean.rules")}</div>
             <div className="tabular mt-0.5 text-[14px] font-semibold">
               {formatNumber(totals.rules, locale)}
             </div>
@@ -122,7 +122,7 @@ export function CleanConfirmDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={startingClean}>
             {t("clean.cancel")}
           </Button>
-          <Button variant="success" onClick={() => void confirm()} disabled={startingClean}>
+          <Button onClick={() => void confirm()} disabled={startingClean}>
             {startingClean ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
             {startingClean ? t("clean.confirming") : t("clean.confirm")}
           </Button>
