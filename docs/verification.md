@@ -111,7 +111,7 @@ release: %CARGO_TARGET_DIR%\release\space-sweeper.exe
 
 `scripts/windows/build.ps1 -SkipFrontend -Release` 复用 WSL 已构建的 `dist/`；原生 Windows 开发可省略 `-SkipFrontend`，由脚本调用 `npm run build`。
 
-最终 release exe 已启动并通过 WebView2 CDP 驱动真实扫描：**2.2 GB / 6,378 文件 / 选中 514 MB / 0 console errors**；与 debug 构建和 CLI 报告一致。
+v0.1.1 release exe 已启动并通过 WebView2 CDP 驱动真实扫描：**2.2 GB / 6,389 文件 / 0 console errors**；与 CLI 报告一致。
 
 ## 6. 规则范围审计（v0.1.1）
 
@@ -131,6 +131,8 @@ release: %CARGO_TARGET_DIR%\release\space-sweeper.exe
 | 回收站 | 保持 30 天、默认勾选 | 原设计决策：内容已被用户删除过一次，30 天保留期把全清变成稳定排水 |
 | 缩略图/图标缓存 | 保持 7 天默认 | 可再生成；被 Explorer 占用时只记 `locked` 跳过，不误删 |
 
+真实机 UI 验证截图：[screenshot-app-optin.png](assets/screenshot-app-optin.png)。构造一个 10 MB、40 天前的 `%LOCALAPPDATA%\CrashDumps\sweeper-optin-test.dmp`，v0.1.1 扫描后该规则出现在结果中、复选框为**未选中且可用**，类别显示“含需确认项”；验证后已删除测试文件。
+
 UI 同步：
 
 - `opt_in` 规则在结果页显示“需确认”，类别显示“含需确认项”；默认不勾选，但复选框仍可用。
@@ -140,9 +142,9 @@ UI 同步：
 ## 7. CI/CD 与内测发布
 
 - **CI**（`.github/workflows/ci.yml`）：push main / PR 触发前端 typecheck/test/build/i18n/version、Rust fmt/clippy/test、Windows `cargo check` + core/CLI 测试。首个 run `47272772154` 全绿（7m13s）。
-- **Release**（`.github/workflows/release.yml`）：tag `v*` 或手动触发，Windows runner 构建 NSIS + 便携 exe，创建 prerelease、上传 workflow artifact 与 SHA256 校验和。
-- 首个可用的 release run `47276097415` 全绿（8m34s）；发版过程中修复了 artifact 路径（workspace target 在根 `target/`）与 PowerShell 数组/校验和命名问题。
-- 当前 release：`v0.1.0` prerelease；内测下载与验收清单见 [release.md](release.md)。
+- **Release**（`.github/workflows/release.yml`）：tag `v*` 或手动触发，Windows runner 构建 NSIS + 便携 exe，创建 prerelease、上传 workflow artifact 与 SHA256 校验和。v0.1.1 由 tag `v0.1.1` 触发，run `47311619143` 全绿。
+- v0.1.0 的 release run `47276097415` 全绿（8m34s）；v0.1.1 的 tag run `47311619143` 全绿，并验证了 tag 触发路径与校验和自动生成。发版过程中修复了 artifact 路径（workspace target 在根 `target/`）、PowerShell 数组与资产命名问题。
+- 当前 release：`v0.1.1` prerelease；内测下载与验收清单见 [release.md](release.md)。v0.1.0 已被 v0.1.1 取代（后者修正诊断项默认勾选与保留期）。
 - 当前安装包未做 Authenticode 签名，SmartScreen 会提示未知发布者；正式发布前补签名。
 
 ## 8. 审查结论与已知限制
@@ -156,6 +158,6 @@ UI 同步：
 - **预览与执行的时间差**：clean 重新遍历并重新判断年龄，确认框停留期间跨阈值的文件可能被执行删除；安全复核仍在，但实际集合可能略大于预览。
 - 非管理员无法读取其他用户/系统 SID 与系统目录，报 denied/unscanned；提权由用户显式触发。
 - 真实机清理未执行（安全考虑）；发布前如需要，建议先在一台可还原的测试机或合成目录上跑完整 clean 流程。
-- NSIS 安装包已启用并由 GitHub Actions 发布为 prerelease `v0.1.0`：<https://github.com/SiriLee/space-sweeper/releases/tag/v0.1.0>。
-- 安装包为 current-user；已在本机做静默安装/卸载冒烟：安装 exit 0、注册表 Uninstall 项正确、安装版可启动、卸载 exit 0、目录与注册表清理干净。
-- release assets：`Space.Sweeper_0.1.0_x64-setup.exe`（约 1.9 MB）、`space-sweeper_windows_x64.exe`（约 5.3 MB）、`checksums.txt`；SHA256 已下载复核。
+- NSIS 安装包已启用并由 GitHub Actions 发布为 prerelease `v0.1.1`：<https://github.com/SiriLee/space-sweeper/releases/tag/v0.1.1>。
+- 安装包为 current-user；v0.1.1 在本机做静默安装/卸载冒烟：安装 exit 0、注册表 Uninstall 项显示 0.1.1、安装版可启动、卸载 exit 0、目录与注册表清理干净。
+- release assets：`Space.Sweeper_0.1.1_x64-setup.exe`（约 1.9 MB）、`space-sweeper_windows_x64.exe`（约 5.3 MB）、`checksums.txt`；SHA256 已下载复核（`sha256sum -c` OK）。

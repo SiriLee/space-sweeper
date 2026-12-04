@@ -127,7 +127,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass \
 
 发版由 GitHub Actions 完成：推送 `v*` tag（或手动触发 **Release** workflow）会在 Windows runner 上构建 NSIS 安装包与便携 exe，并创建 **prerelease**。
 
-- 下载：<https://github.com/SiriLee/space-sweeper/releases/tag/v0.1.0>
+- 下载：<https://github.com/SiriLee/space-sweeper/releases/tag/v0.1.1>
 - 安装包为 **current-user**（安装不需要管理员权限）；系统项清理仍由应用内按钮显式提权。
 - 安装包**未签名**，SmartScreen 可能提示“未知发布者”；内测请核对 `checksums.txt` 的 SHA256。
 - **T1 清理是永久删除**，内测请使用可还原的测试机或合成目录。
@@ -169,6 +169,6 @@ CLI 的 `clean` 必须显式 `--yes`；扫描是只读的，可随时运行。
 
 ## 状态
 
-v1 已实现并完成第一轮验证：74 条规则、只读扫描、按类选择、直接清理、跳过原因报告、中英双语与深浅色、Tauri Windows 构建，并通过 GitHub Actions 发布 NSIS 内测 prerelease。真实机只读扫描 2.2 GiB / 6,378 文件 / 1.59 秒；清理安全性由合成目录集成测试覆盖（本轮未在真机执行删除）。详见 [验证记录](docs/verification.md)。
+v1 已实现并完成第一轮验证：74 条规则、只读扫描、按类选择、直接清理、跳过原因报告、中英双语与深浅色、Tauri Windows 构建，并通过 GitHub Actions 发布 NSIS 内测 prerelease。诊断类转储（内核/实时/应用崩溃）与 IIS 日志默认不勾选。真实机只读扫描 2.2 GiB / 6,389 文件 / 1.22 秒；清理安全性由合成目录集成测试覆盖（本轮未在真机执行删除）。详见 [验证记录](docs/verification.md)。
 
 下一步：T2/D 只读归因报告、空目录年龄策略、Authenticode 签名、硬链接去重。
