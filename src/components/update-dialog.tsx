@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { updatePercent } from "../lib/update";
 import { useAppStore } from "../store/app";
 import { Button } from "./ui/button";
 import {
@@ -9,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
+import { Progress } from "./ui/progress";
 
 /**
  * Confirmation for installing an update. Installing closes the app on Windows,
@@ -20,12 +22,16 @@ export function UpdateDialog() {
   const open = useAppStore((state) => state.updatePromptOpen);
   const info = useAppStore((state) => state.updateInfo);
   const status = useAppStore((state) => state.updateStatus);
+  const progress = useAppStore((state) => state.updateProgress);
+  const phase = useAppStore((state) => state.phase);
   const closePrompt = useAppStore((state) => state.closeUpdatePrompt);
   const installUpdate = useAppStore((state) => state.installUpdate);
 
   if (!info) return null;
 
   const busy = status === "downloading" || status === "installing";
+  const phaseBusy = phase === "scanning" || phase === "cleaning";
+  const percent = updatePercent(progress);
 
   return (
     <Dialog
@@ -42,7 +48,23 @@ export function UpdateDialog() {
           <DialogDescription>{t("update.confirmBody")}</DialogDescription>
         </DialogHeader>
 
-        {info.notes ? (
+        {busy ? (
+          <div className="rounded-btn border border-border bg-surface-subtle p-3">
+            <div className="flex items-baseline justify-between gap-3 text-[11.5px]">
+              <span className="text-muted">
+                {status === "installing" ? t("update.installing") : t("update.downloading")}
+              </span>
+              <span className="tabular font-medium">{percent === null ? "—" : `${percent}%`}</span>
+            </div>
+            <Progress
+              className="mt-2"
+              value={status === "installing" ? 100 : (percent ?? 0)}
+              aria-label={
+                status === "installing" ? t("update.installingShort") : t("update.downloadingShort")
+              }
+            />
+          </div>
+        ) : info.notes ? (
           <div className="space-y-1.5">
             <div className="text-[11px] font-medium text-subtle">
               {t("update.notesLabel")}
@@ -57,8 +79,16 @@ export function UpdateDialog() {
           <Button variant="ghost" onClick={closePrompt} disabled={busy}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={() => void installUpdate()} disabled={busy}>
-            {t("update.install")}
+          <Button
+            onClick={() => void installUpdate()}
+            disabled={busy || phaseBusy}
+            title={phaseBusy ? t("update.busyHint") : undefined}
+          >
+            {busy
+              ? status === "installing"
+                ? t("update.installingShort")
+                : t("update.downloadingShort")
+              : t("update.install")}
           </Button>
         </DialogFooter>
       </DialogContent>

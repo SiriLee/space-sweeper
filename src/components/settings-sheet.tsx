@@ -1,7 +1,6 @@
 import {
   FolderOpen,
   Languages,
-  LoaderCircle,
   Monitor,
   Moon,
   Palette,
@@ -10,13 +9,15 @@ import {
   Sun,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { toast } from "sonner";
 import { backend, toAppError } from "../lib/backend";
 import { useAppStore } from "../store/app";
 import type { Settings } from "../types";
+import { SettingsSection } from "./settings-section";
+import { SettingsUpdateSection } from "./settings-update-section";
 import { Button } from "./ui/button";
 import { Sheet } from "./ui/sheet";
 import { Switch } from "./ui/switch";
@@ -39,26 +40,6 @@ function errorMessage(t: TFunction, error: unknown): string {
     defaultValue: t("errors.unknown"),
     detail: appError.detail ?? "",
   });
-}
-
-function Section({
-  icon,
-  title,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0">
-      <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-medium text-subtle">
-        {icon}
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
 }
 
 function Segmented({
@@ -114,13 +95,6 @@ export function SettingsSheet({
   const context = useAppStore((state) => state.context);
   const settings = useAppStore((state) => state.settings);
   const updateSettings = useAppStore((state) => state.updateSettings);
-  const updateStatus = useAppStore((state) => state.updateStatus);
-  const updateInfo = useAppStore((state) => state.updateInfo);
-  const updateProgress = useAppStore((state) => state.updateProgress);
-  const updateError = useAppStore((state) => state.updateError);
-  const checkUpdate = useAppStore((state) => state.checkUpdate);
-  const promptUpdate = useAppStore((state) => state.promptUpdate);
-  const phase = useAppStore((state) => state.phase);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
   async function save(patch: Partial<Settings>) {
@@ -152,40 +126,6 @@ export function SettingsSheet({
 
   const elevated = context?.elevated ?? false;
 
-  const updateBusy = phase === "scanning" || phase === "cleaning";
-  const updatePercent =
-    updateProgress?.total && updateProgress.total > 0
-      ? Math.min(100, Math.round((updateProgress.downloaded / updateProgress.total) * 100))
-      : null;
-
-  let updateLabel: string;
-  switch (updateStatus) {
-    case "checking":
-      updateLabel = t("update.checking");
-      break;
-    case "up-to-date":
-      updateLabel = t("update.upToDate");
-      break;
-    case "available":
-      updateLabel = t("update.available", { version: updateInfo?.version ?? "" });
-      break;
-    case "downloading":
-      updateLabel =
-        updatePercent === null ? t("update.downloading") : t("update.percent", { percent: updatePercent });
-      break;
-    case "installing":
-      updateLabel = t("update.installing");
-      break;
-    case "failed":
-      updateLabel = updateInfo ? t("update.installFailed") : t("update.checkFailed");
-      break;
-    default:
-      updateLabel = t("update.notChecked");
-  }
-
-  const updateInProgress = updateStatus === "downloading" || updateStatus === "installing";
-  const updateCanInstall = updateStatus === "available" || (updateStatus === "failed" && updateInfo !== null);
-
   return (
     <Sheet
       open={open}
@@ -199,25 +139,25 @@ export function SettingsSheet({
       }
     >
       <div>
-        <Section icon={<Languages className="h-3.5 w-3.5" />} title={t("settings.language")}>
+        <SettingsSection icon={<Languages className="h-3.5 w-3.5" />} title={t("settings.language")}>
           <Segmented
             label={t("settings.language")}
             value={settings.language}
             options={LANGUAGE_OPTIONS}
             onChange={(value) => void save({ language: value })}
           />
-        </Section>
+        </SettingsSection>
 
-        <Section icon={<Palette className="h-3.5 w-3.5" />} title={t("settings.theme")}>
+        <SettingsSection icon={<Palette className="h-3.5 w-3.5" />} title={t("settings.theme")}>
           <Segmented
             label={t("settings.theme")}
             value={settings.theme}
             options={THEME_OPTIONS}
             onChange={(value) => void save({ theme: value })}
           />
-        </Section>
+        </SettingsSection>
 
-        <Section icon={<Monitor className="h-3.5 w-3.5" />} title={t("settings.behavior")}>
+        <SettingsSection icon={<Monitor className="h-3.5 w-3.5" />} title={t("settings.behavior")}>
           <div className="space-y-3.5">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
@@ -246,9 +186,9 @@ export function SettingsSheet({
               />
             </div>
           </div>
-        </Section>
+        </SettingsSection>
 
-        <Section icon={<ShieldCheck className="h-3.5 w-3.5" />} title={t("settings.elevation")}>
+        <SettingsSection icon={<ShieldCheck className="h-3.5 w-3.5" />} title={t("settings.elevation")}>
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[12.5px] font-medium">
@@ -281,9 +221,11 @@ export function SettingsSheet({
               </Button>
             ) : null}
           </div>
-        </Section>
+        </SettingsSection>
 
-        <Section icon={<FolderOpen className="h-3.5 w-3.5" />} title={t("settings.about")}>
+        <SettingsUpdateSection onBeforeInstall={() => onOpenChange(false)} />
+
+        <SettingsSection icon={<FolderOpen className="h-3.5 w-3.5" />} title={t("settings.about")}>
           <dl className="space-y-2 text-[12px]">
             <div className="flex items-center justify-between gap-3">
               <dt className="text-subtle">{t("settings.versionLabel")}</dt>
@@ -292,42 +234,6 @@ export function SettingsSheet({
             <div className="flex items-center justify-between gap-3">
               <dt className="text-subtle">{t("settings.rulesetLabel")}</dt>
               <dd className="tabular font-medium">{context?.rulesetVersion ?? "—"}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-subtle">{t("settings.ruleCountLabel")}</dt>
-              <dd className="tabular font-medium">{context?.ruleCount ?? 0}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-subtle">{t("settings.updates")}</dt>
-              <dd className="flex items-center gap-2">
-                <span
-                  className="text-[11px] text-muted"
-                  title={updateError?.detail ?? updateError?.message}
-                >
-                  {updateLabel}
-                </span>
-                {updateInProgress || updateStatus === "checking" ? (
-                  <LoaderCircle className="h-3.5 w-3.5 animate-spin text-subtle" />
-                ) : updateCanInstall ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={promptUpdate}
-                    disabled={updateBusy}
-                    title={updateBusy ? t("update.busyHint") : undefined}
-                  >
-                    {t("update.install")}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void checkUpdate()}
-                  >
-                    {updateStatus === "failed" ? t("common.retry") : t("update.checkNow")}
-                  </Button>
-                )}
-              </dd>
             </div>
             <div className="space-y-1 pt-1">
               <dt className="text-subtle">{t("settings.logs")}</dt>
@@ -350,8 +256,7 @@ export function SettingsSheet({
               </dd>
             </div>
           </dl>
-          <p className="mt-2 text-[10.5px] leading-4 text-subtle">{t("settings.updateHint")}</p>
-        </Section>
+        </SettingsSection>
       </div>
     </Sheet>
   );

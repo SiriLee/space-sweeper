@@ -27,11 +27,12 @@ const required = {
     "cancelled", "root_missing",
   ],
   state: ["hit", "empty", "emptyPartial", "unscanned", "absent", "error", "cancelled"],
-  settings: ["updates", "updateHint"],
+  settings: ["updates"],
   update: [
     "notChecked", "checking", "upToDate", "available", "downloading", "percent",
-    "installing", "checkFailed", "installFailed", "checkNow", "install", "later",
+    "installing", "checkFailed", "installFailed", "checkNow", "install",
     "busyHint", "confirmTitle", "confirmBody", "notesLabel",
+    "action", "percentShort", "downloadingShort", "installingShort", "failedShort",
   ],
   errors: [
     "busy", "no_scan", "no_selection", "unknown_rule", "rules_invalid", "io_error",

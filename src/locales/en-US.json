@@ -42,7 +42,6 @@
     "standard": "Standard user",
     "elevate": "Restart as administrator",
     "settings": "Settings",
-    "language": "Language",
     "theme": "Theme",
     "refresh": "Refresh",
     "appName": "Space Sweeper"
@@ -228,8 +227,6 @@
     "versionLabel": "Version",
     "ruleset": "Ruleset v{{version}}",
     "rulesetLabel": "Ruleset",
-    "ruleCount": "{{value}} cleanup rules",
-    "ruleCountLabel": "Rules",
     "logs": "Log folder",
     "openLogs": "Open log folder",
     "dataDir": "Data folder",
@@ -238,8 +235,7 @@
     "elevate": "Restart as administrator",
     "close": "Close",
     "legal": "Manual only · No background service · No data leaves this machine",
-    "updates": "Updates",
-    "updateHint": "Delivered through GitHub Releases; only the version manifest is read, no device data is sent."
+    "updates": "Updates"
   },
   "update": {
     "notChecked": "Not checked yet",
@@ -253,11 +249,15 @@
     "installFailed": "Update installation failed",
     "checkNow": "Check for updates",
     "install": "Install update",
-    "later": "Later",
     "busyHint": "Finish the current scan or cleanup before installing.",
     "confirmTitle": "Install Space Sweeper {{version}}",
     "confirmBody": "The app closes automatically and reopens when the installation finishes. Settings and history are kept.",
-    "notesLabel": "Release notes"
+    "notesLabel": "Release notes",
+    "action": "Update",
+    "percentShort": "{{percent}}%",
+    "downloadingShort": "Downloading",
+    "installingShort": "Installing",
+    "failedShort": "Update failed"
   },
   "footer": {
     "systemDisk": "System disk",

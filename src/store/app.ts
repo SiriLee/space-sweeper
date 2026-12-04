@@ -57,7 +57,6 @@ export interface AppState {
   updateProgress: UpdateProgress | null;
   updateError: AppError | null;
   updatePromptOpen: boolean;
-  updateBannerDismissed: boolean;
   init: () => Promise<void>;
   startScan: () => Promise<void>;
   cancelScan: () => Promise<void>;
@@ -76,7 +75,6 @@ export interface AppState {
   installUpdate: () => Promise<void>;
   promptUpdate: () => void;
   closeUpdatePrompt: () => void;
-  dismissUpdateBanner: () => void;
 }
 
 const emptyProgress = (): ScanProgress => ({
@@ -137,7 +135,6 @@ export const useAppStore = create<AppState>((set, get) => ({
   updateProgress: null,
   updateError: null,
   updatePromptOpen: false,
-  updateBannerDismissed: false,
 
   async init() {
     if (initStarted) return;
@@ -322,7 +319,6 @@ export const useAppStore = create<AppState>((set, get) => ({
         updateStatus: "available",
         updateInfo: info,
         updateProgress: null,
-        updateBannerDismissed: false,
       });
     } catch (error) {
       if (options?.silent) {
@@ -365,19 +361,16 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   promptUpdate() {
-    const { updateInfo, updateStatus, phase } = get();
+    const { updateInfo, phase } = get();
     if (!updateInfo) return;
-    if (updateStatus === "downloading" || updateStatus === "installing") return;
     if (phase === "scanning" || phase === "cleaning") return;
+    // Downloads and installs run in the background; re-open the dialog to show
+    // their state after the user has dismissed the confirmation.
     set({ updatePromptOpen: true });
   },
 
   closeUpdatePrompt() {
     set({ updatePromptOpen: false });
-  },
-
-  dismissUpdateBanner() {
-    set({ updateBannerDismissed: true });
   },
 }));
 

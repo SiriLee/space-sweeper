@@ -37,7 +37,6 @@
     "standard": "标准权限",
     "elevate": "以管理员身份重启",
     "settings": "设置",
-    "language": "语言",
     "theme": "主题",
     "refresh": "刷新",
     "appName": "Space Sweeper"
@@ -223,8 +222,6 @@
     "versionLabel": "版本",
     "ruleset": "规则版本 v{{version}}",
     "rulesetLabel": "规则版本",
-    "ruleCount": "{{value}} 条清理规则",
-    "ruleCountLabel": "规则数量",
     "logs": "日志目录",
     "openLogs": "打开日志目录",
     "dataDir": "数据目录",
@@ -233,8 +230,7 @@
     "elevate": "以管理员身份重启",
     "close": "关闭",
     "legal": "手动触发 · 不常驻 · 不上传数据",
-    "updates": "更新",
-    "updateHint": "通过 GitHub Releases 分发；只读取版本清单，不发送设备信息。"
+    "updates": "更新"
   },
   "update": {
     "notChecked": "尚未检查",
@@ -248,11 +244,15 @@
     "installFailed": "更新安装失败",
     "checkNow": "检查更新",
     "install": "安装更新",
-    "later": "稍后",
     "busyHint": "扫描或清理完成后再安装更新。",
     "confirmTitle": "安装 Space Sweeper {{version}}",
     "confirmBody": "应用会自动关闭，安装完成后重新打开。设置与历史会保留。",
-    "notesLabel": "发布说明"
+    "notesLabel": "发布说明",
+    "action": "更新",
+    "percentShort": "{{percent}}%",
+    "downloadingShort": "下载中",
+    "installingShort": "安装中",
+    "failedShort": "更新失败"
   },
   "footer": {
     "systemDisk": "系统盘",
