@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag, e.g. v0.1.0"
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.ref_name }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    name: Windows NSIS prerelease
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: version
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "${{ inputs.version }}"
+          } else {
+            "${{ github.ref_name }}"
+          }
+          $tag = $tag.Trim()
+          if ($tag -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw "Release tag must look like v0.1.0, got '$tag'"
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+      - name: Version consistency
+        run: node scripts/check-version.mjs "${{ steps.version.outputs.tag }}"
+      - name: i18n coverage
+        run: npm run check:i18n
+      - name: Frontend unit tests
+        run: npm run test
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build NSIS installer and create prerelease
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ steps.version.outputs.tag }}
+          releaseName: "Space Sweeper ${{ steps.version.outputs.tag }} · internal test"
+          releaseBody: |
+            **Internal test build — not production ready.**
+
+            Windows 10/11 x64 + WebView2. The NSIS installer is current-user (no administrator prompt for installation); the portable executable is also attached.
+
+            - This build is **unsigned**. Windows SmartScreen may warn.
+            - Cleaning is permanent; keep this build away from data you cannot recreate.
+            - Settings: `%APPDATA%\SpaceSweeper`; logs/history: `%LOCALAPPDATA%\SpaceSweeper`.
+            - System-wide cleanup requires restarting the app as administrator (explicit button).
+
+            Please report crashes, permission errors and unexpected file counts with the log folder attached.
+          releaseDraft: false
+          prerelease: true
+          includeUpdaterJson: false
+          uploadPlainBinary: true
+          args: --bundles nsis
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: space-sweeper-${{ steps.version.outputs.version }}-windows
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/space-sweeper.exe
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe"
+          $files += Get-Item "src-tauri/target/release/space-sweeper.exe"
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          $lines | Set-Content -Encoding utf8 checksums.txt
+          Get-Content checksums.txt
+
+      - name: Upload checksums to prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ steps.version.outputs.tag }}" checksums.txt --clobber

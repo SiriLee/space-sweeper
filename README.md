@@ -1,5 +1,8 @@
 # Space Sweeper
 
+[![CI](https://github.com/SiriLee/space-sweeper/actions/workflows/ci.yml/badge.svg)](https://github.com/SiriLee/space-sweeper/actions/workflows/ci.yml)
+[![Release](https://github.com/SiriLee/space-sweeper/actions/workflows/release.yml/badge.svg)](https://github.com/SiriLee/space-sweeper/actions/workflows/release.yml)
+
 轻量、原理驱动的 Windows 磁盘清理器。目标不是"一键清 80G"，而是**让磁盘占用长期保持稳定水位**：先扫描、看清范围，再由用户决定清理什么。
 
 **只做 T1 基础档，74 条规则，仅手动触发。** 不常驻、不开机自启、不定时清理，也不做"顺手多扫一个目录"。
@@ -66,10 +69,13 @@ space-sweeper-core（Rust）                规则、路径解析、扫描、清
 │   └── cli/                   sweeper-cli（validate / scan / 受控 clean）
 ├── src-tauri/                 Tauri 2 外壳
 ├── src/                       React 前端（组件/store/i18n/mock）
-├── scripts/                   Windows 构建、i18n 校验、截图
+├── scripts/                   Windows 构建、i18n/版本校验、截图
+├── .github/workflows/         CI 与 Windows 发版（NSIS）
 ├── docs/
 │   ├── design.md              产品原理与判断
 │   ├── architecture.md        实现架构与契约
+│   ├── release.md             CI/CD 与内测发版
+│   ├── verification.md        验证记录
 │   └── rule-reference.md      191 条规则参考（含 T2/D/X）
 └── tools/windows-audit.ps1    只读审计脚本（真实机校准用）
 ```
@@ -115,18 +121,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass \
   -File "$(wslpath -w scripts/windows/cargo.ps1)" build -p space-sweeper --release
 ```
 
-`scripts/windows/env.ps1` 会自动发现 Visual Studio/MSVC。便携工具链或自定义 target 目录写在 `scripts/windows/env.local.ps1`（已 gitignore），或用 `SWEEPER_MSVC_ROOT` / `SWEEPER_TARGET_DIR` 环境变量。
+`scripts/windows/env.ps1` 会自动发现 Visual Studio/MSVC，并把 `CARGO_TARGET_DIR` 放到 Windows 原生盘（UNC 路径不支持 Cargo 增量锁）。便携工具链或自定义 target 目录写在 `scripts/windows/env.local.ps1`（已 gitignore），或用 `SWEEPER_MSVC_ROOT` / `SWEEPER_TARGET_DIR` 环境变量。
 
-### WSL 开发
+### 内测安装（GitHub Releases）
 
-源码在 WSL、构建在 Windows 时：
+发版由 GitHub Actions 完成：推送 `v*` tag（或手动触发 **Release** workflow）会在 Windows runner 上构建 NSIS 安装包与便携 exe，并创建 **prerelease**。
 
-```bash
-npm run build                                  # 前端产物 dist/
-./scripts/windows/cargo.ps1 build -p space-sweeper
-```
+- 下载：<https://github.com/SiriLee/space-sweeper/releases>
+- 安装包为 **current-user**（安装不需要管理员权限）；系统项清理仍由应用内按钮显式提权。
+- 安装包**未签名**，SmartScreen 可能提示“未知发布者”；内测请核对 `checksums.txt` 的 SHA256。
+- **T1 清理是永久删除**，内测请使用可还原的测试机或合成目录。
 
-`scripts/windows/env.ps1` 会自动发现 MSVC/SDK，并把 `CARGO_TARGET_DIR` 放到 Windows 原生盘（UNC 路径不支持 Cargo 增量锁）。首次编译需要 1–3 分钟。便携工具链或自定义 target 目录写在 `scripts/windows/env.local.ps1`（gitignore）或用环境变量覆盖。
+发版流程、版本策略与内测清单见 [CI/CD 与内测发版](docs/release.md)。
 
 ### 开发 CLI
 
@@ -159,9 +165,10 @@ CLI 的 `clean` 必须显式 `--yes`；扫描是只读的，可随时运行。
 - [实现架构与契约：数据模型、扫描/清理流水线、IPC、UI、i18n](docs/architecture.md)
 - [规则参考：191 条规则的完整说明](docs/rule-reference.md)
 - [验证记录：单测、真实机扫描、Tauri 联调、构建结果](docs/verification.md)
+- [CI/CD 与内测发版：工作流、tag、安装包、签名](docs/release.md)
 
 ## 状态
 
 v1 已实现并完成第一轮验证：74 条规则、只读扫描、按类选择、直接清理、跳过原因报告、中英双语与深浅色、Tauri Windows 构建。真实机只读扫描 2.2 GiB / 6,378 文件 / 1.59 秒；清理安全性由合成目录集成测试覆盖（本轮未在真机执行删除）。详见 [验证记录](docs/verification.md)。
 
-下一步：T2/D 只读归因报告、空目录年龄策略、安装包（NSIS/MSI）、硬链接去重。
+下一步：T2/D 只读归因报告、空目录年龄策略、Authenticode 签名、硬链接去重。
