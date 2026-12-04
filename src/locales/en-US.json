@@ -257,7 +257,8 @@
     "percentShort": "{{percent}}%",
     "downloadingShort": "Downloading",
     "installingShort": "Installing",
-    "failedShort": "Update failed"
+    "failedShort": "Update failed",
+    "notInstalled": "This copy runs outside the installed location, so in-app updates are disabled. Run the installer to update."
   },
   "footer": {
     "systemDisk": "System disk",

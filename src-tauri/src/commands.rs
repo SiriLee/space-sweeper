@@ -333,6 +333,7 @@ pub fn get_app_context(app: AppHandle) -> Result<AppContext, AppError> {
         logs_dir: state.paths.logs_dir.to_string_lossy().into_owned(),
         data_dir: state.paths.data_dir.to_string_lossy().into_owned(),
         settings,
+        installed: state.installed,
     })
 }
 

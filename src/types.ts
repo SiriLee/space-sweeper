@@ -207,6 +207,8 @@ export interface AppContext {
   logsDir: string;
   dataDir: string;
   settings: Settings;
+  /** False when this executable is a copy outside the registered installation. */
+  installed: boolean;
 }
 
 /** An update announced by the release manifest. */

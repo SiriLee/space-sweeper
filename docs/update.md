@@ -15,6 +15,7 @@
 | 安装形态 | 仅 NSIS 安装版参与更新 | 便携 exe 无法自更新，已从 Release 资产移除 |
 | 检查时机 | 每次启动一次，静默；另可手动检查 | 与"不常驻、不后台定时"的产品约束一致 |
 | 安装时机 | 用户显式确认 | 安装会关掉应用，不能静默发生 |
+| 未注册副本 | 不提供更新入口 | 安装器会把更新装到默认目录，产生第二份安装 |
 
 ## 2. 为什么不用 GitHub API
 
@@ -31,6 +32,8 @@
 插件本身就按"清单"工作：静态 JSON 与动态服务端返回的是同一份结构。用 Release 资产意味着**不需要自己写版本比较、下载、重试、签名校验中的任何一步**。
 
 代价是：必须发**正式 release**（`prerelease: false`），因为 `releases/latest` 不指向 prerelease。这条约束写在 release workflow 的注释里。
+
+安装器只会按两个输入决定装到哪里：命令行 `/D`（更新时从不传）和注册表锚点 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper\InstallLocation`；锚点缺失时回退默认 `%LOCALAPPDATA%\Space Sweeper`。因此应用启动时会把 `current_exe` 的目录与该锚点比对，结果写入 `AppContext.installed`；不一致（便携或手工移动的副本）时**隐藏更新入口**，避免在默认目录又装一份。
 
 ## 3. 清单格式
 

@@ -432,6 +432,9 @@ pub struct AppContext {
     pub logs_dir: String,
     pub data_dir: String,
     pub settings: Settings,
+    /// Whether the running executable is the registered per-user installation.
+    /// Copies started from elsewhere must not offer in-app updates.
+    pub installed: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

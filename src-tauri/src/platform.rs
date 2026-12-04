@@ -101,6 +101,94 @@ pub fn relaunch_elevated() -> Result<(), AppError> {
     }
 }
 
+/// Whether this process runs from the per-user installation recorded by the
+/// NSIS uninstaller.
+///
+/// The updater installs wherever the installer resolves the target, and the
+/// installer only has two inputs: `/D` (never passed by the updater) and the
+/// `InstallLocation` registry anchor. A copy started from anywhere else — a
+/// moved folder, a portable executable — would therefore update into the
+/// default `%LOCALAPPDATA%` directory and leave a second installation behind.
+/// Such copies must not offer in-app updates.
+pub fn is_installed_copy() -> bool {
+    #[cfg(windows)]
+    {
+        let Some(registered) = registered_install_dir() else {
+            return false;
+        };
+        let Ok(executable) = std::env::current_exe() else {
+            return false;
+        };
+        let Some(current) = executable.parent() else {
+            return false;
+        };
+        normalize_path(registered.as_os_str()) == normalize_path(current.as_os_str())
+    }
+
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+/// Compare paths the way Windows does: case-insensitive, separator-agnostic,
+/// without the `\\?\` prefix or a trailing separator.
+#[cfg(windows)]
+fn normalize_path(path: &std::ffi::OsStr) -> String {
+    let mut text = path
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    if let Some(rest) = text.strip_prefix(r"\\?\") {
+        text = rest.to_string();
+    }
+    while text.len() > 3 && text.ends_with('\\') {
+        text.truncate(text.len() - 1);
+    }
+    text
+}
+
+/// Install directory written by the NSIS installer under
+/// `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper`.
+#[cfg(windows)]
+fn registered_install_dir() -> Option<std::path::PathBuf> {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+
+    let subkey = wide_str(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper");
+    let value = wide_str("InstallLocation");
+    let mut buffer = [0u16; 512];
+    let mut bytes = std::mem::size_of_val(&buffer) as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            subkey.as_ptr(),
+            value.as_ptr(),
+            RRF_RT_REG_SZ,
+            std::ptr::null_mut(),
+            buffer.as_mut_ptr().cast(),
+            &mut bytes,
+        )
+    };
+    // A missing key or a value that does not fit is treated as "not installed":
+    // refusing updates is the safe outcome.
+    if status != 0 {
+        return None;
+    }
+
+    let units = (bytes as usize / 2).min(buffer.len());
+    let end = buffer[..units]
+        .iter()
+        .position(|&unit| unit == 0)
+        .unwrap_or(units);
+    let rendered = String::from_utf16_lossy(&buffer[..end]);
+    let trimmed = rendered.trim().trim_matches('"').trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(std::path::PathBuf::from(trimmed))
+    }
+}
+
 #[cfg(windows)]
 fn wide_str(value: &str) -> Vec<u16> {
     use std::os::windows::ffi::OsStrExt;

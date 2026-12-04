@@ -33,6 +33,7 @@ const required = {
     "installing", "checkFailed", "installFailed", "checkNow", "install",
     "busyHint", "confirmTitle", "confirmBody", "notesLabel",
     "action", "percentShort", "downloadingShort", "installingShort", "failedShort",
+    "notInstalled",
   ],
   errors: [
     "busy", "no_scan", "no_selection", "unknown_rule", "rules_invalid", "io_error",

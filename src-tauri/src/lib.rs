@@ -32,6 +32,9 @@ pub struct AppState {
     pub settings: Mutex<Settings>,
     pub paths: AppPaths,
     pub engine: Arc<Engine>,
+    /// Whether this executable is the registered per-user installation.
+    /// Copies started from elsewhere must not self-update.
+    pub installed: bool,
 }
 
 pub fn run() {
@@ -81,6 +84,12 @@ pub fn run() {
     };
 
     let settings = settings::load(&paths.data_dir);
+    let installed = platform::is_installed_copy();
+    if installed {
+        tracing::info!("running from the registered installation; in-app updates enabled");
+    } else {
+        tracing::warn!("running outside the registered installation; in-app updates are disabled");
+    }
     tracing::info!(
         language = %settings.language,
         theme = %settings.theme,
@@ -99,6 +108,7 @@ pub fn run() {
         settings: Mutex::new(settings),
         paths,
         engine,
+        installed,
     };
 
     let result = tauri::Builder::default()

@@ -252,7 +252,8 @@
     "percentShort": "{{percent}}%",
     "downloadingShort": "下载中",
     "installingShort": "安装中",
-    "failedShort": "更新失败"
+    "failedShort": "更新失败",
+    "notInstalled": "当前版本从非安装目录运行，自动更新已禁用；请运行安装包更新。"
   },
   "footer": {
     "systemDisk": "系统盘",

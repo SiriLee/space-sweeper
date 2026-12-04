@@ -18,9 +18,11 @@ export function UpdateIndicator() {
   const progress = useAppStore((state) => state.updateProgress);
   const updateError = useAppStore((state) => state.updateError);
   const phase = useAppStore((state) => state.phase);
+  const installed = useAppStore((state) => state.context?.installed ?? true);
   const promptUpdate = useAppStore((state) => state.promptUpdate);
 
   if (!info) return null;
+  if (!installed) return null;
   if (
     status !== "available" &&
     status !== "downloading" &&

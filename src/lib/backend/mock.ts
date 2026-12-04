@@ -686,6 +686,7 @@ export const mockBackend: Backend = {
       logsDir: "C:\\Users\\demo\\AppData\\Local\\SpaceSweeper\\logs",
       dataDir: "C:\\Users\\demo\\AppData\\Roaming\\SpaceSweeper",
       settings: currentSettings(),
+      installed: true,
     };
   },
 

@@ -20,6 +20,17 @@ export function SettingsUpdateSection({ onBeforeInstall }: { onBeforeInstall?: (
   const phase = useAppStore((state) => state.phase);
   const checkUpdate = useAppStore((state) => state.checkUpdate);
   const promptUpdate = useAppStore((state) => state.promptUpdate);
+  const installed = useAppStore((state) => state.context?.installed ?? true);
+
+  // A copy outside the registered installation cannot self-update: the
+  // installer would target the default directory and leave a second install.
+  if (!installed) {
+    return (
+      <SettingsSection icon={<RefreshCw className="h-3.5 w-3.5" />} title={t("settings.updates")}>
+        <p className="text-[12px] leading-5 text-muted">{t("update.notInstalled")}</p>
+      </SettingsSection>
+    );
+  }
 
   const percent = updatePercent(progress);
   const phaseBusy = phase === "scanning" || phase === "cleaning";

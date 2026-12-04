@@ -149,9 +149,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       await subscribeToBackend();
       const history = await backend.scanHistory().catch(() => []);
       set({ lastScan: history[0] ?? null });
-      // One manifest request per launch. Failure is silent: the app works
-      // offline and a broken update check must never look like a scan error.
-      void get().checkUpdate({ silent: true });
+      // One manifest request per launch, and only from the registered
+      // installation: a stray copy would update into the default directory and
+      // leave a second installation behind. Failure stays silent otherwise.
+      if (context.installed) void get().checkUpdate({ silent: true });
     } catch (error) {
       set({ ready: true, error: toAppError(error) });
     }
@@ -300,6 +301,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   async checkUpdate(options) {
+    if (!get().context?.installed) return;
     const { updateStatus } = get();
     if (
       updateStatus === "checking" ||
@@ -331,6 +333,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   async installUpdate() {
     const { updateInfo, updateStatus, phase } = get();
+    if (!get().context?.installed) return;
     if (!updateInfo) return;
     if (updateStatus === "downloading" || updateStatus === "installing") return;
     // A running scan or cleanup must not be killed by the installer.

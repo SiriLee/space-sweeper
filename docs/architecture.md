@@ -280,6 +280,7 @@ rules:
 - 使用官方 `tauri-plugin-updater`；清单是 GitHub Release 资产 `latest.json`（`releases/latest/download/`），不经过 `api.github.com`，因此无 token、无限速。
 - 公钥编译进 `tauri.conf.json`；签名验证由插件在安装前强制完成，前端无法跳过，也无法绕开清单降级。
 - 前端只调度 `check` 与 `downloadAndInstall`：启动时静默一次、设置页手动检查、确认后才安装；下载进度由插件 channel 回报。
+- 启动时把 `current_exe` 目录与注册表 `InstallLocation` 比对，结果写入 `AppContext.installed`；不一致的副本不提供更新入口，避免安装器回退到默认目录造成双副本。
 - Windows 上安装器以 `/P /UPDATE` 启动后进程立即退出，由 NSIS 重新拉起应用。前端因此没有"安装完成"回调，`installing` 就是终态。
 - 详见 [update.md](update.md)；发版与密钥操作见 [release.md](release.md)。
 

@@ -114,13 +114,16 @@ Get-FileHash .\Space.Sweeper_0.3.0_x64-setup.exe -Algorithm SHA256
 现象：重装时出现“已安装”页，选“安装前卸载”后弹“无法卸载！”。
 
 - 原因：是否“已安装”只看注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper`。卸载选项会执行该项 `UninstallString` 指向的 `<旧目录>\uninstall.exe`；目录被手工删除后执行失败，安装器回退到选择页。
-- 处理：选“请勿卸载”继续覆盖安装即可（目录重建、注册表重写，`%APPDATA%` 设置保留）；或先删除残留项再重装：
+- 处理：选“请勿卸载”继续覆盖安装即可（目录重建、注册表重写，`%APPDATA%` 设置保留）。
+- **只有当旧安装确实不存在**（目录里没有 `uninstall.exe`）时，才可删键后全新安装：
 
   ```powershell
   reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Space Sweeper" /f
   ```
 
-- 自动更新不受影响：更新以 `/UPDATE` 参数运行，会直接跳过卸载步骤。
+  这个键同时是自更新的**安装位置锚点**：删掉一个仍然有效的安装，后续更新会落到默认 `%LOCALAPPDATA%\Space Sweeper`，旧目录里的副本从此不再更新；从旧副本启动时也不再显示更新入口（`AppContext.installed=false`）。
+
+- 自动更新本身不受影响：更新以 `/UPDATE` 参数运行，会直接跳过卸载步骤。
 - 页面上的“版本为 旧的”是 Tauri 中文语言串把 `older` / `unknown` 类别词代入，不代表版本号丢失。
 
 ## 7. 内测验收清单
