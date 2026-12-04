@@ -96,16 +96,32 @@ jobs:
 
       - name: Checksums
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $files = @()
-          $files += @(Get-ChildItem "target/release/bundle/nsis/*.exe")
-          $files += @(Get-Item "target/release/space-sweeper.exe")
-          if ($files.Count -eq 0) { throw "No installer or portable exe found" }
-          $lines = foreach ($file in $files) {
-            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$hash  $($file.Name)"
-          }
+          $tag = "${{ steps.version.outputs.tag }}"
+          $installer = @(Get-ChildItem "target/release/bundle/nsis/*.exe")[0]
+          $portable = Get-Item "target/release/space-sweeper.exe"
+          if (-not $installer -or -not $portable) { throw "No installer or portable exe found" }
+
+          # tauri-action may rename release assets (spaces to dots, portable
+          # suffix). Hash the local files but label the rows with the actual
+          # asset names so `sha256sum -c` works after download.
+          $assets = (gh release view $tag --repo "${{ github.repository }}" --json assets | ConvertFrom-Json).assets
+          $installerName = ($assets | Where-Object {
+            $_.size -eq $installer.Length -and $_.name -like '*setup*.exe'
+          } | Select-Object -First 1).name
+          if (-not $installerName) { $installerName = $installer.Name }
+          $portableName = ($assets | Where-Object {
+            $_.size -eq $portable.Length -and $_.name -like '*.exe' -and $_.name -notlike '*setup*'
+          } | Select-Object -First 1).name
+          if (-not $portableName) { $portableName = $portable.Name }
+
+          $lines = @(
+            "$((Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $installerName"
+            "$((Get-FileHash $portable.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $portableName"
+          )
           $lines | Set-Content -Encoding utf8 checksums.txt
           Get-Content checksums.txt
 
@@ -115,5 +131,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release upload "${{ steps.version.outputs.tag }}" checksums.txt --clobber
+          gh release upload "${{ steps.version.outputs.tag }}" checksums.txt --repo "${{ github.repository }}" --clobber
           if ($LASTEXITCODE -ne 0) { throw "gh release upload failed: $LASTEXITCODE" }
