@@ -14,7 +14,7 @@ Release 产物：
 
 ```
 Space.Sweeper_<version>_x64-setup.exe    # NSIS，current-user，无需管理员安装
-*.nsis.zip / *.sig                        # tauri-bundler 生成的更新包与签名（名称随版本）
+Space.Sweeper_<version>_x64-setup.exe.sig # 更新签名（base64 编码的 minisign 签名）
 latest.json                               # 更新清单，应用从这里读取
 checksums.txt                             # 安装包 SHA256
 ```
@@ -70,7 +70,7 @@ GitHub → Actions → **Release** → Run workflow → 输入 `v0.3.0`。
 
 ## 4. 发布后检查
 
-1. 打开 `https://github.com/SiriLee/space-sweeper/releases`，确认最新 release 内含：安装包、`.nsis.zip`、`.sig`、`latest.json`、`checksums.txt`。
+1. 打开 `https://github.com/SiriLee/space-sweeper/releases`，确认最新 release 内含：安装包、`*-setup.exe.sig`、`latest.json`、`checksums.txt`。
 2. 匿名拉取清单（不登录、不带 token）：
 
 ```bash

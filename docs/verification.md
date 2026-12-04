@@ -173,3 +173,12 @@ UI 同步：
 - **CI**：run `47336923493` 全绿（Frontend 23s / Rust Linux 48s / Windows check 约 10 分钟），Windows job 的 `cargo check -p space-sweeper` 覆盖插件接入。
 - **未验证（需 Windows 真机 + 一次正式发版）**：安装 vN → 发布 vN+1 → 自动更新往返；断网/404/签名不匹配的实际表现。发布第一个带 updater 的版本后应按 [release.md §7](release.md) 跑一遍。
 - **升级链起点**：v0.2.0 及更早版本没有 updater，需要手动安装第一个带更新能力的版本（建议 v0.3.0），之后才进入自动更新。
+
+### 9.1 首次正式发版验证（v0.3.0）
+
+- **Release**：tag `v0.3.0` 触发 run `47339242721`，5 分 41 秒全绿，全部步骤通过（含 `Verify updater manifest`）。发布为**正式 release**，`/releases/latest` 开始指向它。
+- **资产**：`Space.Sweeper_0.3.0_x64-setup.exe`（2,617,874 B）、`Space.Sweeper_0.3.0_x64-setup.exe.sig`（444 B）、`latest.json`（2,102 B）、`checksums.txt`（101 B）。未上传便携 exe。
+- **清单**：匿名 `curl` 拉取 `https://github.com/SiriLee/space-sweeper/releases/latest/download/latest.json` 返回 200，含 `windows-x86_64` 与 `windows-x86_64-nsis` 两个条目，URL 指向 setup.exe、`signature` 非空。
+- **校验和**：下载安装包后 `sha256sum` = `cb2684204b579155531f13f0abdfcad15768d373b5e40dc7601bfd4ccf51158d`，与 `checksums.txt` 一致。
+- **签名**：`.sig` 资产内容与清单 `signature` 逐字节相同；解码后 minisign key id `6ea1d087eba06277` 与 `tauri.conf.json` 公钥一致；用该公钥做 Ed25519 验证，文件签名（blake2b-512 预哈希）与 trusted comment 签名均通过。
+- **仍待实机**：在 Windows 上安装 v0.3.0，再发一个更高版本，观察"启动 → 提示 → 确认 → 退出安装 → 自动重开"完整往返。

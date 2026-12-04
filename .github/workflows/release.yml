@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   windows-release:
-    name: Windows NSIS prerelease
+    name: Windows NSIS release
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -146,14 +146,24 @@ jobs:
           }
 
           $manifest = Get-Content latest.json -Raw | ConvertFrom-Json
-          $entry = $manifest.platforms.'windows-x86_64'
-          if (-not $entry) { throw "latest.json has no windows-x86_64 entry" }
-          if ([string]::IsNullOrWhiteSpace($entry.signature)) { throw "windows-x86_64 signature is empty" }
-          $assetName = ($entry.url -split '/')[-1]
-          if (-not ($assets | Where-Object { $_.name -eq $assetName })) {
-            throw "latest.json points to $assetName, which is not a release asset"
+          $platforms = @($manifest.platforms.PSObject.Properties)
+          if (-not ($platforms.Name | Where-Object { $_ -like 'windows-*' })) {
+            throw "latest.json has no windows-* platform entry"
           }
-          "latest.json -> $assetName (signed)"
+          # Validate every announced platform, not just the one this runner
+          # ships: the NSIS build is listed as both windows-x86_64 and
+          # windows-x86_64-nsis, and a stale entry breaks the whole manifest.
+          foreach ($platform in $platforms) {
+            $entry = $platform.Value
+            if ([string]::IsNullOrWhiteSpace($entry.signature)) {
+              throw "$($platform.Name) signature is empty"
+            }
+            $assetName = ($entry.url -split '/')[-1]
+            if (-not ($assets | Where-Object { $_.name -eq $assetName })) {
+              throw "$($platform.Name) points to $assetName, which is not a release asset"
+            }
+          }
+          "latest.json: $($platforms.Count) platform entries signed and resolvable"
 
       - name: Upload checksums to release
         shell: pwsh
