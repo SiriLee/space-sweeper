@@ -27,6 +27,7 @@ fn rule(id: &str, path: String, age_days: u32, keep: Vec<String>) -> Rule {
         paths: vec![path],
         keep,
         owner_process: Vec::new(),
+        opt_in: false,
         measure: Measure::Allocation,
     }
 }
@@ -240,6 +241,7 @@ fn recycler_rule_cleans_old_pairs_through_the_engine() {
         paths: vec!["$Recycle.Bin\\*".to_string()],
         keep: Vec::new(),
         owner_process: Vec::new(),
+        opt_in: false,
         measure: Measure::Logical,
     };
     let platform = TestingPlatform {

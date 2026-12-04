@@ -665,6 +665,7 @@ mod tests {
             paths: vec!["$Recycle.Bin\\*".to_string()],
             keep: Vec::new(),
             owner_process: Vec::new(),
+            opt_in: false,
             measure: Measure::Logical,
         }
     }

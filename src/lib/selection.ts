@@ -19,7 +19,10 @@ export function defaultSelection(
 ): Set<string> {
   const selection = new Set<string>();
   for (const rule of report.rules) {
-    if (isRuleCleanable(rule, report.elevated)) selection.add(rule.ruleId);
+    // Diagnostic/sensitive rules stay cleanable but require an explicit click.
+    if (!rule.optIn && isRuleCleanable(rule, report.elevated)) {
+      selection.add(rule.ruleId);
+    }
   }
   return selection;
 }

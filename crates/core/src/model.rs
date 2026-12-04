@@ -232,6 +232,9 @@ pub struct RuleScan {
     pub reparse_skipped: u64,
     pub protected_skipped: u64,
     pub requires_admin: bool,
+    /// Diagnostic or otherwise sensitive item: the UI must not select it by
+    /// default, even when it is cleanable.
+    pub opt_in: bool,
     /// Set when an owning application (browser, editor, sync client) is running.
     pub owner_running: Option<String>,
     /// At most a few roots are returned; the detail panel needs examples, not a

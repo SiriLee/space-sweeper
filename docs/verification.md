@@ -42,10 +42,10 @@ Clippy:  cargo clippy -p space-sweeper-core -p space-sweeper-cli --all-targets  
 npm run typecheck    ✅
 npm run build        ✅  dist/，1811 modules，约 513 kB / gzip 156 kB（仅 Vite 大 chunk 提示）
 npm run check:i18n   ✅  74 rules × zh-CN/en-US，无缺失/多余规则文案
-npm run test         ✅  4 files / 27 tests
+npm run test         ✅  4 files / 28 tests
 ```
 
-覆盖：字节/百分比/时长格式化、类别三态、默认选择（排除 ownerRunning / needsAdmin / unscanned）、聚合分组、英文复数。
+覆盖：字节/百分比/时长格式化、类别三态、默认选择（排除 ownerRunning / needsAdmin / unscanned / opt_in）、聚合分组、英文复数。
 
 ### 2.3 视觉
 
@@ -62,15 +62,15 @@ npm run test         ✅  4 files / 27 tests
 cargo run -p space-sweeper-cli -- scan --json %TEMP%\sweep-report.json
 ```
 
-结果（run `scan-1796359158314`）：
+结果（run `scan-1796378174730`）：
 
 | 指标 | 值 |
 |---|---|
-| 规则 | 74（hit 15 / empty 22 / unscanned 5 / absent 32 / error 0） |
-| 可回收 | **2.2 GiB / 6,378 文件** |
-| 目录 | 17,949（其中 12,775 个空目录） |
+| 规则 | 74（hit 14 / empty 21 / unscanned 5 / absent 34 / error 0） |
+| 可回收 | **2.2 GiB / 6,389 文件** |
+| 目录 | 17,966（其中 12,781 个空目录） |
 | 跳过 | denied 13、protected 1、reparse/cloud 2 |
-| 耗时 | 1,586 ms（标准用户） |
+| 耗时 | 1,220 ms（标准用户） |
 | 提权 | 否 |
 
 Top 命中：
@@ -81,7 +81,7 @@ Top 命中：
 | `DEV-VSC-CACHE` | 407.5 MiB / 1,016 文件 |
 | `DEV-VSC-CRASH` | 398.5 MiB / 13 文件 |
 | `BR-CHROME-CRX` | 223.7 MiB / 28 文件 |
-| `BR-EDGE-CACHE` | 509.4 MiB / 4,167 文件 |
+| `BR-EDGE-CACHE` | 510.8 MiB / 4,215 文件 |
 | `BR-CHROME-CODE` | 83.7 MiB / 791 文件 |
 
 诚实性核对：
@@ -94,7 +94,7 @@ Top 命中：
 ## 4. Tauri 端到端
 
 - 真实 exe 启动成功，窗口标题 `Space Sweeper`；`get_app_context` 返回真实卷、规则版本、设置、日志目录。
-- 通过 WebView2 远程调试驱动真实 UI：点击“开始扫描” → 真实 IPC → 事件进度 → 约 1.7 s 后结果页显示 **2.2 GB / 6,378 文件 / 选中 514 MB**；与 CLI 报告一致。扫描提示（回收站 3 个孤立 `$I`）在结果页可展开查看。
+- 通过 WebView2 远程调试驱动真实 UI：点击“开始扫描” → 真实 IPC → 事件进度 → 约 1.2 s 后结果页显示更新规则后的真实总量；默认选择不包含 opt-in 诊断项。扫描提示（回收站 3 个孤立 `$I`）在结果页可展开查看。
 - 打开真实“确认清理”对话框（559 文件 / 226 MB / 4 规则）后取消，**未执行删除**。
 - 云占位判定额外覆盖 `FILE_ATTRIBUTE_RECALL_ON_OPEN` 与 `FILE_ATTRIBUTE_OFFLINE`（保守跳过）；回收站根目录也会先做 reparse 检查。
 - 启动时规则校验失败会弹原生错误框并退出；设置写 `%APPDATA%\SpaceSweeper\settings.json`，日志写 `%LOCALAPPDATA%\SpaceSweeper\logs\`，扫描历史写 `history/scan-*.json`（已验证文件生成）。
@@ -113,7 +113,31 @@ release: %CARGO_TARGET_DIR%\release\space-sweeper.exe
 
 最终 release exe 已启动并通过 WebView2 CDP 驱动真实扫描：**2.2 GB / 6,378 文件 / 选中 514 MB / 0 console errors**；与 debug 构建和 CLI 报告一致。
 
-## 6. CI/CD 与内测发布
+## 6. 规则范围审计（v0.1.1）
+
+触发问题：真实机 `WIN-CRASH-LIVE` 命中 9.4 GB 实时内核转储，且默认勾选，超出用户预期。
+
+审计结论与修订：
+
+| 规则组 | 修订 | 理由 |
+|---|---|---|
+| `WIN-CRASH-LIVE`、`WIN-CRASH-MEMORY`、`WIN-CRASH-MINIDUMP`、`WIN-CRASH-USERDUMPS` | **`opt_in: true` + 30 天** | 内核/驱动/应用转储是排障证据，不是普通缓存；单文件可达数 GB，删除不可逆。保留展示，但由用户显式勾选 |
+| `WIN-LOG-IIS` | **`opt_in: true` + 30 天** | IIS 日志可能是安全审计证据；只在存在 IIS 的机器出现 |
+| `WIN-CRASH-WER-MACHINE/USER` | 7 → **14 天** | 错误报告有诊断价值，7 天不足以覆盖一次支持响应周期；体量通常小于内核转储，保留默认勾选 |
+| `WIN-LOG-CBS`、`WIN-LOG-DISM` | 1 → **7 天** | 组件/映像维护日志是系统修复的关键证据，1 天过于激进 |
+| `WIN-LOG-WU` | 3 → **7 天** | 更新故障排查需要近期日志 |
+| `WIN-UPD-PANTHER` | 7 → **14 天** | 安装/升级日志，保留两周便于回溯 |
+| 临时文件、浏览器/IDE/应用缓存、云同步日志、虚拟化日志 | 保持 7 天默认勾选 | R0/R1、可再生成、无诊断证据属性；运行时由 `owner_process` 跳过 |
+| 回收站 | 保持 30 天、默认勾选 | 原设计决策：内容已被用户删除过一次，30 天保留期把全清变成稳定排水 |
+| 缩略图/图标缓存 | 保持 7 天默认 | 可再生成；被 Explorer 占用时只记 `locked` 跳过，不误删 |
+
+UI 同步：
+
+- `opt_in` 规则在结果页显示“需确认”，类别显示“含需确认项”；默认不勾选，但复选框仍可用。
+- 用户手动勾选后，清理确认框显示“其中 N 项为诊断/敏感数据，已由你手动勾选”。
+- 默认选择测试覆盖 `opt_in`；CLI 仍可按显式 rule id 清理。
+
+## 7. CI/CD 与内测发布
 
 - **CI**（`.github/workflows/ci.yml`）：push main / PR 触发前端 typecheck/test/build/i18n/version、Rust fmt/clippy/test、Windows `cargo check` + core/CLI 测试。首个 run `47272772154` 全绿（7m13s）。
 - **Release**（`.github/workflows/release.yml`）：tag `v*` 或手动触发，Windows runner 构建 NSIS + 便携 exe，创建 prerelease、上传 workflow artifact 与 SHA256 校验和。
@@ -121,7 +145,7 @@ release: %CARGO_TARGET_DIR%\release\space-sweeper.exe
 - 当前 release：`v0.1.0` prerelease；内测下载与验收清单见 [release.md](release.md)。
 - 当前安装包未做 Authenticode 签名，SmartScreen 会提示未知发布者；正式发布前补签名。
 
-## 7. 审查结论与已知限制
+## 8. 审查结论与已知限制
 
 - 前端不能传路径；`clean_start` 只接受 rule id，core 重新解析。已由集成测试 `clean_is_addressed_by_rule_id_only` 验证。
 - 删除前逐项复核；合成目录测试覆盖 root 保护、keep、未过期、幂等、空目录回收。

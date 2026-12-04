@@ -30,6 +30,7 @@ function rule(overrides: Partial<RuleScan> & { ruleId: string; pack: Pack }): Ru
     reparseSkipped: 0,
     protectedSkipped: 0,
     requiresAdmin: false,
+    optIn: false,
     ownerRunning: null,
     resolved: [],
     newestWrite: null,
@@ -71,9 +72,18 @@ describe("default selection", () => {
       rule({ ruleId: "ADMIN", pack: "core", requiresAdmin: true }),
       rule({ ruleId: "UNSCANNED", pack: "core", state: "unscanned", bytes: 0 }),
       rule({ ruleId: "EMPTY", pack: "dev", state: "empty", bytes: 0 }),
+      rule({ ruleId: "DIAGNOSTIC", pack: "core", optIn: true }),
     ];
     const selection = defaultSelection({ rules, elevated: false });
     expect([...selection]).toEqual(["HIT"]);
+  });
+
+  it("keeps opt-in rules selectable but unselected by default", () => {
+    const rules = [rule({ ruleId: "DUMP", pack: "core", optIn: true })];
+    expect(defaultSelection({ rules, elevated: true }).size).toBe(0);
+    expect(isRuleCleanable(rules[0], true)).toBe(true);
+    expect(toggleRule(new Set(), rules[0], true).has("DUMP")).toBe(true);
+    expect(selectAll(rules, true).has("DUMP")).toBe(true);
   });
 
   it("includes admin hits when elevated", () => {

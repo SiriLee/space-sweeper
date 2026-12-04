@@ -44,6 +44,9 @@ export function CleanConfirmDialog({
   const hasRecycle = report.rules.some(
     (rule) => selection.has(rule.ruleId) && rule.executor === "api_recycle",
   );
+  const optInSelected = report.rules.filter(
+    (rule) => selection.has(rule.ruleId) && rule.optIn,
+  ).length;
 
   async function confirm() {
     await startClean();
@@ -99,6 +102,12 @@ export function CleanConfirmDialog({
             <li className="flex gap-2 text-muted">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{t("clean.adminNote", { count: skippedAdmin })}</span>
+            </li>
+          ) : null}
+          {optInSelected > 0 ? (
+            <li className="flex gap-2 text-amber">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{t("clean.optInNote", { count: optInSelected })}</span>
             </li>
           ) : null}
           {hasRecycle ? (

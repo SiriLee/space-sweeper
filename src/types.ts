@@ -57,6 +57,8 @@ export interface RuleScan {
   reparseSkipped: number;
   protectedSkipped: number;
   requiresAdmin: boolean;
+  /** Diagnostic/sensitive item; never selected by default. */
+  optIn: boolean;
   ownerRunning?: string | null;
   resolved: ResolvedPath[];
   newestWrite?: string | null;

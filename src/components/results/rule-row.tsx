@@ -62,6 +62,9 @@ export function RuleRow({
   if (rule.executor === "api_recycle") {
     badges.push({ key: "recycle", label: t("badges.recycle"), tone: "blue" });
   }
+  if (rule.optIn) {
+    badges.push({ key: "optIn", label: t("badges.optIn"), tone: "amber" });
+  }
 
   const disabledReason = cancelled
     ? t("rule.cancelled")
@@ -203,6 +206,12 @@ export function RuleRow({
 
       {detailsOpen ? (
         <div className="mb-3 ml-7 rounded-lg border border-border/80 bg-surface/70 p-3">
+          {rule.optIn ? (
+            <p className="mb-2 flex items-start gap-2 rounded-md bg-amber-soft px-2.5 py-2 text-[11px] leading-5 text-amber">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {t("rule.optIn")}
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
             {detailStats.map((stat) => (
               <span key={stat.label}>{stat.label}</span>

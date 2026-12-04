@@ -110,6 +110,7 @@ rules:
     paths: ['%LOCALAPPDATA%\Temp\**']
     keep: ['**/*.lock']        # 相对根路径的 glob；命中则保护
     owner_process: []          # 任一进程在运行则整条跳过
+    opt_in: false              # true = 扫描展示但默认不勾选（诊断/敏感）
 ```
 
 ### 3.2 不变式（`crates/core/src/rules.rs` 强制）
@@ -123,6 +124,7 @@ rules:
 7. `executor: api_recycle` 必须搭配 `resolver: fixed_volumes`，且路径位于 `$Recycle.Bin\` 下。
 8. `owner_process` 只能是进程名，不能含路径分隔符。
 9. 未知字段直接报错（`deny_unknown_fields`），防止拼写错误静默失效。
+10. `opt_in` 可选，默认 `false`；为 `true` 时仍可清理，但 UI 默认不勾选，必须由用户显式选择。
 
 ### 3.3 本次对 YAML 的修订
 
@@ -131,6 +133,8 @@ rules:
 | `BR-EDGE-*` 等 5 个通配 ID | 改为 `BR-EDGE-CACHE`、`BR-BRAVE-CACHE`、`BR-VIVALDI-CACHE`、`BR-360-CACHE`、`BR-QQ-CACHE`，满足唯一 ID 不变式 |
 | `keep` | 临时文件规则增加 `**/*.lock`、`clr-debug-pipe*`、`dotnet-diagnostic-*`；这些是活引用，不能按龄删 |
 | `owner_process` | 36 条规则补充生产者进程；运行时整条跳过，避免与浏览器/编辑器抢文件 |
+| `opt_in` | 5 条诊断/敏感规则改为默认不勾选：`WIN-CRASH-MEMORY`、`WIN-CRASH-MINIDUMP`、`WIN-CRASH-LIVE`、`WIN-CRASH-USERDUMPS`、`WIN-LOG-IIS` |
+| `age_days` | 诊断类：内核/实时/应用转储 30 天；WER 14 天；IIS 30 天；CBS/DISM/WU 日志 7 天；Panther 14 天 |
 | `executor` | 回收站改为 `api_recycle`；`APP-OFFICE-LOCK`、`APP-STEAM-DL` 原本误写 `api`，改为 `file` |
 | 版本 | `version: 2`；`rules.rs` 拒绝旧版本，防止新旧语义混用 |
 
@@ -296,7 +300,7 @@ rules:
 - **一级 = pack**：Windows 系统、浏览器、开发者工具、应用、云同步、虚拟化。
 - **二级 = domain**：如"临时文件""更新残留""日志""崩溃转储"；只作为分组标题，不折叠，降低层级。
 - **三级 = rule**：带复选框、体积、文件数、权限/运行中/不可访问徽标；展开显示解析到的路径与阈值。
-- 默认全部勾选（`design.md` §2.1 的交互式意图前提）；以下规则默认不选且禁用：`owner_running`、`unscanned`、`needs_admin && !elevated`。
+- 默认可勾选（`design.md` §2.1 的交互式意图前提），但以下规则默认不选：`opt_in`（诊断/敏感，仍可手动勾选）、`owner_running`、`unscanned`、`needs_admin && !elevated`。其中后三类禁用；`opt_in` 保持可用，只是不替用户做决定。
 - 类别复选框三态：全选 / 部分 / 全不选；类别下无可用规则时禁用。
 - 顶部大数字 = 全部扫描命中；"选中 X" = 当前选择；Clean 按钮显示选中体积，避免"全选体积"与"实际清理体积"混淆。
 

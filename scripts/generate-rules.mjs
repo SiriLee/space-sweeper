@@ -19,6 +19,7 @@ const out = {
     keep: rule.keep ?? [],
     ownerProcess: rule.owner_process ?? [],
     requiresAdmin: rule.scope === "machine",
+    optIn: rule.opt_in === true,
   })),
 };
 writeFileSync(resolve(root, "src/generated/rules.json"), `${JSON.stringify(out, null, 2)}\n`);

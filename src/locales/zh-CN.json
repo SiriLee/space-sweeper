@@ -111,7 +111,8 @@
     "unselectAll": "取消全选本类",
     "noRules": "没有可显示的规则",
     "counts": "{{files}} 个文件 · {{items}} 项",
-    "partialClean": "部分不可读"
+    "partialClean": "部分不可读",
+    "optIn": "含需确认项"
   },
   "badges": {
     "admin": "需管理员",
@@ -120,7 +121,8 @@
     "protected": "已保护",
     "partial": "部分可读",
     "recycle": "回收站",
-    "cancelled": "已取消"
+    "cancelled": "已取消",
+    "optIn": "需确认"
   },
   "rule": {
     "age": "早于 {{age}}",
@@ -141,7 +143,8 @@
     "empty": "没有可清理的内容",
     "newestWrite": "最近写入 {{time}}",
     "partialEmpty": "部分位置不可读，无法确认是否干净",
-    "cancelled": "本次扫描已取消，尚未检查此规则"
+    "cancelled": "本次扫描已取消，尚未检查此规则",
+    "optIn": "诊断/敏感数据：默认不勾选。确认不再需要排障或保留后再清理。"
   },
   "clean": {
     "dialogTitle": "确认清理",
@@ -157,7 +160,8 @@
     "cancel": "取消",
     "confirm": "开始清理",
     "confirming": "正在准备…",
-    "nothingSelected": "请至少选择一项"
+    "nothingSelected": "请至少选择一项",
+    "optInNote": "其中 {{count}} 项为诊断/敏感数据，已由你手动勾选。"
   },
   "cleaning": {
     "title": "正在清理",

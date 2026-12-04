@@ -43,6 +43,7 @@ interface GeneratedRule {
   keep: string[];
   ownerProcess: string[];
   requiresAdmin: boolean;
+  optIn: boolean;
 }
 
 const GENERATED_RULES = (rulesJson as { version: number; rules: GeneratedRule[] }).rules;
@@ -183,6 +184,7 @@ function buildRule(meta: GeneratedRule, index: number): RuleScan {
     reparseSkipped: override.reparseSkipped ?? 0,
     protectedSkipped: override.protectedSkipped ?? 0,
     requiresAdmin: meta.requiresAdmin,
+    optIn: meta.optIn,
     ownerRunning: override.ownerRunning ?? null,
     resolved,
     newestWrite,

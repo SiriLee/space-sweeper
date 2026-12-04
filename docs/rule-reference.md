@@ -62,7 +62,7 @@ T2/D/X 保留为**参考手册**：深度清理由用户手动或 AI 辅助完�
 | `WIN-UPD-BT` | `C:\$WINDOWS.~BT\**` | 过期 | R1 | **T1** | 功能更新暂存区，升级完成/取消后残留可达 10 GB+。**若 `setup.exe` 正在运行则跳过** |
 | `WIN-UPD-WS` | `C:\$WINDOWS.~WS\**` | 过期 | R1 | **T1** | 同上 |
 | `WIN-UPD-REAGENT` | `C:\$WinREAgent\**` | 过期 | R1 | **T1** | WinRE 更新暂存，系统通常自行删除 |
-| `WIN-UPD-PANTHER` | `C:\Windows\Panther\**` | 过期 | R1 | **T1** | 安装/升级日志，保留 `setupact.log` 可选 |
+| `WIN-UPD-PANTHER` | `C:\Windows\Panther\**` | 过期 | R1 | **T1** | 安装/升级日志，保留 `setupact.log` 可选；阈值 14 天 |
 | `WIN-UPD-OLD` | `C:\Windows.old\**` | **策略** | **R3** | **D** | 删了失去回滚到旧版本的能力。Windows 会在 10 天后自动删。只报告体量，交给用户/`cleanmgr` |
 
 ---
@@ -81,7 +81,7 @@ T2/D/X 保留为**参考手册**：深度清理由用户手动或 AI 辅助完�
 | `WIN-LOG-SIH` | `C:\Windows\Logs\SIH\*.log` | 过期 | R0 | **T1** | 服务初始化日志 |
 | `WIN-LOG-NET` | `C:\Windows\System32\LogFiles\<白名单子目录>\**` | 过期 | R0 | **D** | **禁止整目录删除**。9 个子目录性质各异（`WMI\RtBackup` 活动 ETW、`Scm` 活动 `.evtx`、`Firewall` 可能是审计证据）。**白名单未确认前不进 T1**——未定义集合不满足"可精确定位"，见 design.md §1.4 |
 | `WIN-LOG-SPOOL` | `C:\Windows\System32\spool\PRINTERS\**` | 过期 | R0 | **D** | 删除会取消排队中的打印任务；且必须停 `Spooler` 服务才能动。既非"随时可清"，也可能造成用户可感知的损失 |
-| `WIN-LOG-IIS` | `C:\inetpub\logs\LogFiles\**` | 过期 | R0 | **T1** | 仅当存在 IIS |
+| `WIN-LOG-IIS` | `C:\inetpub\logs\LogFiles\**` | 过期 | R0 | **T1** | 仅当存在 IIS；可能是安全审计证据，**默认不勾选（opt_in），30 天** |
 | `WIN-LOG-WMI` | `C:\Windows\System32\LogFiles\WMI\RtBackup\**` | — | — | **X** | ETW 实时备份，被系统独占，**不可删** |
 | `WIN-EVTX` | `C:\Windows\System32\winevt\Logs\*.evtx` | 策略 | — | **D** | 活动日志被锁；正确方式是 `wevtutil cl <name>`。删文件会破坏事件日志服务状态，且丢失取证信息 |
 | `WIN-SRU` | `C:\Windows\System32\sru\*.dat` | — | — | **X** | 系统资源使用统计，被锁，不可删 |
@@ -94,12 +94,12 @@ T2/D/X 保留为**参考手册**：深度清理由用户手动或 AI 辅助完�
 
 | ID | 路径 | 契约 | R | 档 | 备注 |
 |---|---|---|---|---|---|
-| `WIN-CRASH-MEMORY` | `C:\Windows\MEMORY.DMP` | 过期 | R1 | **T1** | 单个文件常为 1–30 GB（等于物理内存大小）|
-| `WIN-CRASH-MINIDUMP` | `C:\Windows\Minidump\*.dmp` | 过期 | R1 | **T1** | 小文件，数量多 |
-| `WIN-CRASH-LIVE` | `C:\Windows\LiveKernelReports\**\*.dmp` | 过期 | R1 | **T1** | 显卡/驱动超时转储，可能巨大且鲜有人看 |
-| `WIN-CRASH-WER-MACHINE` | `C:\ProgramData\Microsoft\Windows\WER\ReportQueue\**`、`ReportArchive\**`、`Temp\**` | 过期 | R0 | **T1** | 需管理员 |
-| `WIN-CRASH-WER-USER` | `%LOCALAPPDATA%\Microsoft\Windows\WER\ReportQueue\**`、`ReportArchive\**`、`Temp\**` | 过期 | R0 | **T1** | |
-| `WIN-CRASH-USERDUMPS` | `%LOCALAPPDATA%\CrashDumps\*.dmp` | 过期 | R0 | **T1** | 应用崩溃转储，通常无人排查 |
+| `WIN-CRASH-MEMORY` | `C:\Windows\MEMORY.DMP` | 过期 | R1 | **T1** | 单个文件常为 1–30 GB；是排障证据，**默认不勾选（opt_in），30 天** |
+| `WIN-CRASH-MINIDUMP` | `C:\Windows\Minidump\*.dmp` | 过期 | R1 | **T1** | 小文件，数量多；蓝屏排障证据，**默认不勾选（opt_in），30 天** |
+| `WIN-CRASH-LIVE` | `C:\Windows\LiveKernelReports\**\*.dmp` | 过期 | R1 | **T1** | 驱动/硬件实时转储，单文件可达 9 GB+；**默认不勾选（opt_in），30 天** |
+| `WIN-CRASH-WER-MACHINE` | `C:\ProgramData\Microsoft\Windows\WER\ReportQueue\**`、`ReportArchive\**`、`Temp\**` | 过期 | R0 | **T1** | 需管理员；阈值 14 天 |
+| `WIN-CRASH-WER-USER` | `%LOCALAPPDATA%\Microsoft\Windows\WER\ReportQueue\**`、`ReportArchive\**`、`Temp\**` | 过期 | R0 | **T1** | 阈值 14 天 |
+| `WIN-CRASH-USERDUMPS` | `%LOCALAPPDATA%\CrashDumps\*.dmp` | 过期 | R0 | **T1** | 应用崩溃转储；**默认不勾选（opt_in），30 天** |
 
 ---
 

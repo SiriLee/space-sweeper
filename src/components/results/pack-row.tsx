@@ -37,6 +37,7 @@ export function PackRow({
   const hasUnscanned = group.rules.some(
     (rule) => !rule.error && rule.state === "unscanned",
   );
+  const hasOptIn = group.rules.some((rule) => rule.optIn && rule.bytes > 0);
   const checked: boolean | "indeterminate" =
     summary.state === "all"
       ? true
@@ -74,6 +75,9 @@ export function PackRow({
               ) : null}
               {hasCancelled ? (
                 <Badge tone="neutral">{t("badges.cancelled")}</Badge>
+              ) : null}
+              {hasOptIn ? (
+                <Badge tone="amber">{t("category.optIn")}</Badge>
               ) : null}
               {hasPartial ? (
                 <Badge tone="neutral">{t("badges.partial")}</Badge>

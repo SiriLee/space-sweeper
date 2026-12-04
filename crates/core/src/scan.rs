@@ -530,6 +530,7 @@ fn scan_rule(
                 reparse_skipped: 0,
                 protected_skipped: 0,
                 requires_admin,
+                opt_in: rule.opt_in,
                 owner_running: None,
                 resolved: Vec::new(),
                 newest_write: None,
@@ -669,6 +670,7 @@ fn scan_rule(
                 + skip_count(&aggregate.skip_counts, SkipCode::CloudPlaceholder),
             protected_skipped: skip_count(&aggregate.skip_counts, SkipCode::Protected),
             requires_admin,
+            opt_in: rule.opt_in,
             owner_running,
             resolved,
             newest_write: aggregate
@@ -715,6 +717,7 @@ fn cancelled_scan(rule: &Rule, started: Instant) -> RuleScan {
         reparse_skipped: 0,
         protected_skipped: 0,
         requires_admin: rule.requires_admin(),
+        opt_in: rule.opt_in,
         owner_running: None,
         resolved: Vec::new(),
         newest_write: None,
@@ -775,6 +778,7 @@ mod tests {
             paths: vec![path],
             keep,
             owner_process: Vec::new(),
+            opt_in: false,
             measure: Measure::Allocation,
         }
     }

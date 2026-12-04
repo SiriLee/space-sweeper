@@ -893,6 +893,7 @@ mod tests {
             paths: vec![path],
             keep,
             owner_process: Vec::new(),
+            opt_in: false,
             measure: Measure::Allocation,
         }
     }

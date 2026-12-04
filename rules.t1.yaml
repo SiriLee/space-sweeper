@@ -16,6 +16,8 @@
 #   keep           optional glob patterns (matched against path relative to the
 #                  resolved root) that are never deleted
 #   owner_process  optional process names; if any is running, the rule is skipped
+#   opt_in         optional; true means NOT selected by default (diagnostic or
+#                  otherwise requires explicit user intent)
 #
 # Wildcards: '*' matches one path segment; '**' matches any depth and must be a
 # complete segment (at the end or in the middle).
@@ -145,7 +147,7 @@ rules:
   pack: core
   scope: machine
   executor: file
-  age_days: 7
+  age_days: 14
   paths:
   - 'C:\Windows\Panther\**'
 - id: WIN-LOG-CBS
@@ -153,7 +155,7 @@ rules:
   pack: core
   scope: machine
   executor: file
-  age_days: 1
+  age_days: 7
   paths:
   - 'C:\Windows\Logs\CBS\CBS.log'
 - id: WIN-LOG-DISM
@@ -161,7 +163,7 @@ rules:
   pack: core
   scope: machine
   executor: file
-  age_days: 1
+  age_days: 7
   paths:
   - 'C:\Windows\Logs\DISM\dism.log'
 - id: WIN-LOG-WU
@@ -169,7 +171,7 @@ rules:
   pack: core
   scope: machine
   executor: file
-  age_days: 3
+  age_days: 7
   paths:
   - 'C:\Windows\Logs\WindowsUpdate\*.etl'
 - id: WIN-LOG-MOSETUP
@@ -193,39 +195,43 @@ rules:
   pack: core
   scope: machine
   executor: file
-  age_days: 7
+  age_days: 30
   paths:
   - 'C:\inetpub\logs\LogFiles\**'
+  opt_in: true
 - id: WIN-CRASH-MEMORY
   domain: D
   pack: core
   scope: machine
   executor: file
-  age_days: 7
+  age_days: 30
   paths:
   - 'C:\Windows\MEMORY.DMP'
+  opt_in: true
 - id: WIN-CRASH-MINIDUMP
   domain: D
   pack: core
   scope: machine
   executor: file
-  age_days: 7
+  age_days: 30
   paths:
   - 'C:\Windows\Minidump\*.dmp'
+  opt_in: true
 - id: WIN-CRASH-LIVE
   domain: D
   pack: core
   scope: machine
   executor: file
-  age_days: 7
+  age_days: 30
   paths:
   - 'C:\Windows\LiveKernelReports\**\*.dmp'
+  opt_in: true
 - id: WIN-CRASH-WER-MACHINE
   domain: D
   pack: core
   scope: machine
   executor: file
-  age_days: 7
+  age_days: 14
   paths:
   - 'C:\ProgramData\Microsoft\Windows\WER\ReportQueue\**'
   - 'C:\ProgramData\Microsoft\Windows\WER\ReportArchive\**'
@@ -235,7 +241,7 @@ rules:
   pack: core
   scope: user
   executor: file
-  age_days: 7
+  age_days: 14
   paths:
   - '%LOCALAPPDATA%\Microsoft\Windows\WER\ReportQueue\**'
   - '%LOCALAPPDATA%\Microsoft\Windows\WER\ReportArchive\**'
@@ -245,9 +251,10 @@ rules:
   pack: core
   scope: user
   executor: file
-  age_days: 7
+  age_days: 30
   paths:
   - '%LOCALAPPDATA%\CrashDumps\*.dmp'
+  opt_in: true
 - id: WIN-CACHE-THUMB
   domain: E
   pack: core

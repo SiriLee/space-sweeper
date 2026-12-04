@@ -434,6 +434,7 @@ mod tests {
             paths: paths.to_vec(),
             keep: Vec::new(),
             owner_process: Vec::new(),
+            opt_in: false,
             measure: Measure::Allocation,
         }
     }

@@ -40,6 +40,10 @@ pub struct Rule {
     /// fighting for live files.
     #[serde(default)]
     pub owner_process: Vec<String>,
+    /// Diagnostic / sensitive item. Still scanned and cleanable when the user
+    /// explicitly selects it, but never part of the default selection.
+    #[serde(default)]
+    pub opt_in: bool,
     #[serde(default)]
     pub measure: Measure,
 }
@@ -480,6 +484,28 @@ mod tests {
         assert!(recycle.is_recycle_bin());
         assert!(!recycle.requires_admin());
         assert!(!set.iter().any(|rule| rule.id.contains('*')));
+
+        let opt_in: Vec<&str> = set
+            .iter()
+            .filter(|rule| rule.opt_in)
+            .map(|rule| rule.id.as_str())
+            .collect();
+        assert_eq!(
+            opt_in,
+            vec![
+                "WIN-LOG-IIS",
+                "WIN-CRASH-MEMORY",
+                "WIN-CRASH-MINIDUMP",
+                "WIN-CRASH-LIVE",
+                "WIN-CRASH-USERDUMPS",
+            ]
+        );
+        for id in ["WIN-CRASH-MEMORY", "WIN-CRASH-MINIDUMP", "WIN-CRASH-LIVE"] {
+            assert_eq!(set.get(id).unwrap().age_days, 30, "{id} retention");
+        }
+        assert_eq!(set.get("WIN-LOG-CBS").unwrap().age_days, 7);
+        assert_eq!(set.get("WIN-LOG-DISM").unwrap().age_days, 7);
+        assert_eq!(set.get("WIN-CRASH-WER-MACHINE").unwrap().age_days, 14);
     }
 
     fn minimal_rule(id: &str) -> String {

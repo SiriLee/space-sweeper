@@ -18,7 +18,8 @@
         "dotnet-diagnostic-*"
       ],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "SYS-TEMP-MACHINE",
@@ -34,7 +35,8 @@
         "**/*.lock"
       ],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "SYS-TEMP-SVC",
@@ -50,7 +52,8 @@
         "**/*.lock"
       ],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "SYS-TEMP-SYSTEM",
@@ -66,7 +69,8 @@
         "**/*.lock"
       ],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "SYS-TEMP-NETSVC",
@@ -82,7 +86,8 @@
         "**/*.lock"
       ],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "SYS-TEMP-LOCALSVC",
@@ -98,7 +103,8 @@
         "**/*.lock"
       ],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "SYS-TEMP-BOOST",
@@ -112,7 +118,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-DOWNLOAD",
@@ -126,7 +133,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-DO",
@@ -140,7 +148,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-DO2",
@@ -154,7 +163,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-BT",
@@ -168,7 +178,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-WS",
@@ -182,7 +193,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-REAGENT",
@@ -196,7 +208,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-UPD-PANTHER",
@@ -204,13 +217,14 @@
       "domain": "B",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 14,
       "paths": [
         "C:\\Windows\\Panther\\**"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-LOG-CBS",
@@ -218,13 +232,14 @@
       "domain": "C",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 1,
+      "ageDays": 7,
       "paths": [
         "C:\\Windows\\Logs\\CBS\\CBS.log"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-LOG-DISM",
@@ -232,13 +247,14 @@
       "domain": "C",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 1,
+      "ageDays": 7,
       "paths": [
         "C:\\Windows\\Logs\\DISM\\dism.log"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-LOG-WU",
@@ -246,13 +262,14 @@
       "domain": "C",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 3,
+      "ageDays": 7,
       "paths": [
         "C:\\Windows\\Logs\\WindowsUpdate\\*.etl"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-LOG-MOSETUP",
@@ -266,7 +283,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-LOG-SIH",
@@ -280,7 +298,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-LOG-IIS",
@@ -288,13 +307,14 @@
       "domain": "C",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 30,
       "paths": [
         "C:\\inetpub\\logs\\LogFiles\\**"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": true
     },
     {
       "id": "WIN-CRASH-MEMORY",
@@ -302,13 +322,14 @@
       "domain": "D",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 30,
       "paths": [
         "C:\\Windows\\MEMORY.DMP"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": true
     },
     {
       "id": "WIN-CRASH-MINIDUMP",
@@ -316,13 +337,14 @@
       "domain": "D",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 30,
       "paths": [
         "C:\\Windows\\Minidump\\*.dmp"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": true
     },
     {
       "id": "WIN-CRASH-LIVE",
@@ -330,13 +352,14 @@
       "domain": "D",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 30,
       "paths": [
         "C:\\Windows\\LiveKernelReports\\**\\*.dmp"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": true
     },
     {
       "id": "WIN-CRASH-WER-MACHINE",
@@ -344,7 +367,7 @@
       "domain": "D",
       "scope": "machine",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 14,
       "paths": [
         "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\**",
         "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\**",
@@ -352,7 +375,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "WIN-CRASH-WER-USER",
@@ -360,7 +384,7 @@
       "domain": "D",
       "scope": "user",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 14,
       "paths": [
         "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue\\**",
         "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive\\**",
@@ -368,7 +392,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "WIN-CRASH-USERDUMPS",
@@ -376,13 +401,14 @@
       "domain": "D",
       "scope": "user",
       "executor": "file",
-      "ageDays": 7,
+      "ageDays": 30,
       "paths": [
         "%LOCALAPPDATA%\\CrashDumps\\*.dmp"
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": true
     },
     {
       "id": "WIN-CACHE-THUMB",
@@ -396,7 +422,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "WIN-CACHE-ICON",
@@ -410,7 +437,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "WIN-CACHE-THUMBDEL",
@@ -424,7 +452,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "WIN-CACHE-INET",
@@ -438,7 +467,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "WIN-POL-RECYCLE",
@@ -452,7 +482,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-CACHE",
@@ -468,7 +499,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-CODE",
@@ -484,7 +516,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-GPU",
@@ -504,7 +537,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-CRX",
@@ -521,7 +555,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-MEDIA",
@@ -537,7 +572,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-CRASH",
@@ -553,7 +589,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-METRICS",
@@ -569,7 +606,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-SWREP",
@@ -585,7 +623,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-CHROME-OPT",
@@ -601,7 +640,8 @@
       "ownerProcess": [
         "chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-EDGE-CACHE",
@@ -634,7 +674,8 @@
       "ownerProcess": [
         "msedge.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-BRAVE-CACHE",
@@ -665,7 +706,8 @@
       "ownerProcess": [
         "brave.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-VIVALDI-CACHE",
@@ -696,7 +738,8 @@
       "ownerProcess": [
         "vivaldi.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-360-CACHE",
@@ -727,7 +770,8 @@
       "ownerProcess": [
         "360chrome.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-QQ-CACHE",
@@ -758,7 +802,8 @@
       "ownerProcess": [
         "QQBrowser.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-FF-CACHE",
@@ -774,7 +819,8 @@
       "ownerProcess": [
         "firefox.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-FF-STARTUP",
@@ -792,7 +838,8 @@
       "ownerProcess": [
         "firefox.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "BR-FF-CRASH",
@@ -809,7 +856,8 @@
       "ownerProcess": [
         "firefox.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-GRADLE-DAEMON",
@@ -823,7 +871,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-CHOCO",
@@ -838,7 +887,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "DEV-VSC-CACHE",
@@ -858,7 +908,8 @@
       "ownerProcess": [
         "Code.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-VSC-LOGS",
@@ -874,7 +925,8 @@
       "ownerProcess": [
         "Code.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-VSC-CRASH",
@@ -890,7 +942,8 @@
       "ownerProcess": [
         "Code.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-VSC-VSIX",
@@ -906,7 +959,8 @@
       "ownerProcess": [
         "Code.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-VS-CMC",
@@ -922,7 +976,8 @@
       "ownerProcess": [
         "devenv.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-VS-LOG",
@@ -938,7 +993,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "DEV-DOTNET-TEMP",
@@ -953,7 +1009,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-SLACK",
@@ -972,7 +1029,8 @@
       "ownerProcess": [
         "slack.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-DISCORD",
@@ -991,7 +1049,8 @@
       "ownerProcess": [
         "Discord.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-ZOOM",
@@ -1010,7 +1069,8 @@
       "ownerProcess": [
         "Zoom.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-OFFICE-ROAM",
@@ -1026,7 +1086,8 @@
       "ownerProcess": [
         "OUTLOOK.EXE"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-OFFICE-LOCK",
@@ -1047,7 +1108,8 @@
         "EXCEL.EXE",
         "POWERPNT.EXE"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-PDF-CACHE",
@@ -1063,7 +1125,8 @@
       "ownerProcess": [
         "Acrobat.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-ADOBE-SCRATCH",
@@ -1077,7 +1140,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-OBS-LOG",
@@ -1093,7 +1157,8 @@
       "ownerProcess": [
         "obs64.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-STEAM-DL",
@@ -1110,7 +1175,8 @@
       "ownerProcess": [
         "steam.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "APP-BNET",
@@ -1127,7 +1193,8 @@
         "Agent.exe",
         "Battle.net.exe"
       ],
-      "requiresAdmin": true
+      "requiresAdmin": true,
+      "optIn": false
     },
     {
       "id": "UWP-TEMPSTATE",
@@ -1141,7 +1208,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "UWP-AC-TEMP",
@@ -1155,7 +1223,8 @@
       ],
       "keep": [],
       "ownerProcess": [],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "CLOUD-ONEDRIVE-LOG",
@@ -1172,7 +1241,8 @@
       "ownerProcess": [
         "OneDrive.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "CLOUD-ONEDRIVE-TMP",
@@ -1188,7 +1258,8 @@
       "ownerProcess": [
         "OneDrive.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "CLOUD-GDRIVE-LOG",
@@ -1204,7 +1275,8 @@
       "ownerProcess": [
         "GoogleDriveFS.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "CLOUD-DROPBOX-LOG",
@@ -1220,7 +1292,8 @@
       "ownerProcess": [
         "Dropbox.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     },
     {
       "id": "VIRT-VBOX-LOG",
@@ -1236,7 +1309,8 @@
       "ownerProcess": [
         "VirtualBox.exe"
       ],
-      "requiresAdmin": false
+      "requiresAdmin": false,
+      "optIn": false
     }
   ]
 }

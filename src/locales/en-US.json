@@ -116,7 +116,8 @@
     "unselectAll": "Clear this category",
     "noRules": "No rules to show",
     "counts": "{{files}} files · {{items}} items",
-    "partialClean": "Partially unreadable"
+    "partialClean": "Partially unreadable",
+    "optIn": "Needs review"
   },
   "badges": {
     "admin": "Admin",
@@ -125,7 +126,8 @@
     "protected": "Protected",
     "partial": "Partially readable",
     "recycle": "Recycle Bin",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "optIn": "Confirm"
   },
   "rule": {
     "age": "Older than {{age}}",
@@ -146,7 +148,8 @@
     "empty": "Nothing to clean",
     "newestWrite": "Newest write {{time}}",
     "partialEmpty": "Some locations were unreadable, so this rule cannot be confirmed clean",
-    "cancelled": "The scan was cancelled before this rule was checked"
+    "cancelled": "The scan was cancelled before this rule was checked",
+    "optIn": "Diagnostic/sensitive data. Not selected by default; clean only if you no longer need it."
   },
   "clean": {
     "dialogTitle": "Confirm cleanup",
@@ -162,7 +165,8 @@
     "cancel": "Cancel",
     "confirm": "Start cleaning",
     "confirming": "Preparing…",
-    "nothingSelected": "Select at least one item"
+    "nothingSelected": "Select at least one item",
+    "optInNote": "{{count}} selected item(s) are diagnostic/sensitive data and were chosen manually."
   },
   "cleaning": {
     "title": "Cleaning",
