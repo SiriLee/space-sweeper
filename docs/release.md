@@ -13,8 +13,8 @@
 Release 产物：
 
 ```
-Space Sweeper_<version>_x64-setup.exe   # NSIS，current-user，无需管理员安装
-space-sweeper.exe                       # 便携版
+Space.Sweeper_<version>_x64-setup.exe   # NSIS，current-user，无需管理员安装
+space-sweeper_windows_x64.exe           # 便携版（Tauri action 的 release 资产名）
 checksums.txt                           # SHA256
 ```
 
@@ -63,13 +63,14 @@ GitHub → Actions → **Release** → Run workflow → 输入 `v0.1.0`。
 
 1. 打开 `https://github.com/SiriLee/space-sweeper/releases`。
 2. 确认 prerelease 里三个资产：安装包、便携 exe、`checksums.txt`。
-3. 下载安装包并核对 SHA256：
+3. Actions run 里另有 `space-sweeper-<version>-windows` artifact（包含安装包与便携 exe），便于保留构建证据。
+4. 下载安装包并核对 SHA256：
 
 ```powershell
-Get-FileHash .\Space-Sweeper_0.1.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Space.Sweeper_0.1.0_x64-setup.exe -Algorithm SHA256
 ```
 
-4. 将 release 链接发给内测者。工作流默认 `prerelease: true`，不会出现在 Latest 正式版；正式发布时手动取消 prerelease。
+5. 将 release 链接发给内测者。工作流默认 `prerelease: true`，不会出现在 Latest 正式版；正式发布时手动取消 prerelease。
 
 ## 4. 安装程序行为
 

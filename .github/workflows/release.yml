@@ -97,8 +97,11 @@ jobs:
       - name: Checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem "target/release/bundle/nsis/*.exe"
-          $files += Get-Item "target/release/space-sweeper.exe"
+          $ErrorActionPreference = 'Stop'
+          $files = @()
+          $files += @(Get-ChildItem "target/release/bundle/nsis/*.exe")
+          $files += @(Get-Item "target/release/space-sweeper.exe")
+          if ($files.Count -eq 0) { throw "No installer or portable exe found" }
           $lines = foreach ($file in $files) {
             $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"
@@ -111,4 +114,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          $ErrorActionPreference = 'Stop'
           gh release upload "${{ steps.version.outputs.tag }}" checksums.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed: $LASTEXITCODE" }
