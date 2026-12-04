@@ -182,3 +182,12 @@ UI 同步：
 - **校验和**：下载安装包后 `sha256sum` = `cb2684204b579155531f13f0abdfcad15768d373b5e40dc7601bfd4ccf51158d`，与 `checksums.txt` 一致。
 - **签名**：`.sig` 资产内容与清单 `signature` 逐字节相同；解码后 minisign key id `6ea1d087eba06277` 与 `tauri.conf.json` 公钥一致；用该公钥做 Ed25519 验证，文件签名（blake2b-512 预哈希）与 trusted comment 签名均通过。
 - **仍待实机**：在 Windows 上安装 v0.3.0，再发一个更高版本，观察"启动 → 提示 → 确认 → 退出安装 → 自动重开"完整往返。
+
+### 9.2 v0.3.1 发版验证
+
+- **范围**：`aea0390` 的界面重构（页头更新入口取代横幅、设置更新区块固定行高、移除页头语言与规则数量行）＋ `publisher/homepage` 元数据修正。
+- **本地**：`check:version v0.3.1`、i18n、typecheck、vitest 28 项、生产构建全过；浏览器 Mock `?update=0.3.2` 确认页头“更新”入口与设置更新区块布局正常。
+- **CI/Release**：run `47347188902`，5 分 17 秒全绿；新增的“遍历校验所有 platform 条目”门禁首次生效并通过。
+- **资产**：`Space.Sweeper_0.3.1_x64-setup.exe`（2,618,072 B）、`.sig`（444 B）、`latest.json`（2,102 B）、`checksums.txt`（101 B）。
+- **校验**：`sha256sum -c checksums.txt` OK；匿名 `latest.json` 版本为 `0.3.1`；key id 匹配，文件签名（blake2b-512 预哈希）与 trusted comment 签名均通过；`/releases/latest` 指向 `v0.3.1`。
+- **用途**：0.3.0 → 0.3.1 是第一次可实测的自动更新往返（0.3.0 已知上残余卸载键不影响 `/UPDATE` 路径）。
