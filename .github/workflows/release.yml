@@ -109,14 +109,15 @@ jobs:
           # suffix). Hash the local files but label the rows with the actual
           # asset names so `sha256sum -c` works after download.
           $assets = (gh release view $tag --repo "${{ github.repository }}" --json assets | ConvertFrom-Json).assets
+          if (-not $assets) { throw "Cannot read release assets for $tag" }
           $installerName = ($assets | Where-Object {
             $_.size -eq $installer.Length -and $_.name -like '*setup*.exe'
           } | Select-Object -First 1).name
-          if (-not $installerName) { $installerName = $installer.Name }
+          if (-not $installerName) { throw "Installer asset name not found on release" }
           $portableName = ($assets | Where-Object {
             $_.size -eq $portable.Length -and $_.name -like '*.exe' -and $_.name -notlike '*setup*'
           } | Select-Object -First 1).name
-          if (-not $portableName) { $portableName = $portable.Name }
+          if (-not $portableName) { throw "Portable exe asset name not found on release" }
 
           $lines = @(
             "$((Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $installerName"
