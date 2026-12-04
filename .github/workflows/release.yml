@@ -61,28 +61,37 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build NSIS installer and create prerelease
+      - name: Build NSIS installer and publish release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Required by createUpdaterArtifacts: without these the build fails
+          # instead of shipping an installer nobody can update from.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ steps.version.outputs.tag }}
-          releaseName: "Space Sweeper ${{ steps.version.outputs.tag }} · internal test"
+          releaseName: "Space Sweeper ${{ steps.version.outputs.tag }}"
           releaseBody: |
-            **Internal test build — not production ready.**
+            **Early-access build — handle cleanup commands with care.**
 
-            Windows 10/11 x64 + WebView2. The NSIS installer is current-user (no administrator prompt for installation); the portable executable is also attached.
+            Windows 10/11 x64 + WebView2. The NSIS installer is current-user (no administrator prompt for installation).
 
             - This build is **unsigned**. Windows SmartScreen may warn.
             - Cleaning is permanent; keep this build away from data you cannot recreate.
             - Settings: `%APPDATA%\SpaceSweeper`; logs/history: `%LOCALAPPDATA%\SpaceSweeper`.
             - System-wide cleanup requires restarting the app as administrator (explicit button).
+            - Installed copies update themselves from this release's `latest.json` and signed installer. Portable copies are not published after this version; install once to receive updates.
 
             Please report crashes, permission errors and unexpected file counts with the log folder attached.
           releaseDraft: false
-          prerelease: true
-          includeUpdaterJson: false
-          uploadPlainBinary: true
+          # The updater endpoint is /releases/latest/download/latest.json, which
+          # only resolves for non-prerelease releases. Keep this false.
+          prerelease: false
+          includeUpdaterJson: true
+          # A portable exe cannot update itself and would silently install a
+          # second copy; ship the installer only. CI artifacts still keep it.
+          uploadPlainBinary: false
           args: --bundles nsis
 
       - name: Upload workflow artifact
@@ -102,31 +111,51 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = "${{ steps.version.outputs.tag }}"
           $installer = @(Get-ChildItem "target/release/bundle/nsis/*.exe")[0]
-          $portable = Get-Item "target/release/space-sweeper.exe"
-          if (-not $installer -or -not $portable) { throw "No installer or portable exe found" }
+          if (-not $installer) { throw "No installer found" }
 
-          # tauri-action may rename release assets (spaces to dots, portable
-          # suffix). Hash the local files but label the rows with the actual
-          # asset names so `sha256sum -c` works after download.
+          # tauri-action may rename release assets (spaces to dots). Hash the
+          # local installer but label the row with the actual asset name so
+          # `sha256sum -c` works after download.
           $assets = (gh release view $tag --repo "${{ github.repository }}" --json assets | ConvertFrom-Json).assets
           if (-not $assets) { throw "Cannot read release assets for $tag" }
           $installerName = ($assets | Where-Object {
             $_.size -eq $installer.Length -and $_.name -like '*setup*.exe'
           } | Select-Object -First 1).name
           if (-not $installerName) { throw "Installer asset name not found on release" }
-          $portableName = ($assets | Where-Object {
-            $_.size -eq $portable.Length -and $_.name -like '*.exe' -and $_.name -notlike '*setup*'
-          } | Select-Object -First 1).name
-          if (-not $portableName) { throw "Portable exe asset name not found on release" }
 
-          $lines = @(
-            "$((Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $installerName"
-            "$((Get-FileHash $portable.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $portableName"
-          )
-          $lines | Set-Content -Encoding utf8 checksums.txt
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $installerName" | Set-Content -Encoding utf8 checksums.txt
           Get-Content checksums.txt
 
-      - name: Upload checksums to prerelease
+      - name: Verify updater manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ steps.version.outputs.tag }}"
+          gh release download $tag --repo "${{ github.repository }}" --pattern latest.json --dir . --clobber
+          if ($LASTEXITCODE -ne 0) { throw "latest.json was not published; in-app updates would 404" }
+
+          $assets = (gh release view $tag --repo "${{ github.repository }}" --json assets | ConvertFrom-Json).assets
+          if (-not ($assets | Where-Object { $_.name -eq 'latest.json' })) {
+            throw "latest.json is not attached to the release"
+          }
+          if (-not ($assets | Where-Object { $_.name -like '*.sig' })) {
+            throw "No signature asset; check TAURI_SIGNING_PRIVATE_KEY"
+          }
+
+          $manifest = Get-Content latest.json -Raw | ConvertFrom-Json
+          $entry = $manifest.platforms.'windows-x86_64'
+          if (-not $entry) { throw "latest.json has no windows-x86_64 entry" }
+          if ([string]::IsNullOrWhiteSpace($entry.signature)) { throw "windows-x86_64 signature is empty" }
+          $assetName = ($entry.url -split '/')[-1]
+          if (-not ($assets | Where-Object { $_.name -eq $assetName })) {
+            throw "latest.json points to $assetName, which is not a release asset"
+          }
+          "latest.json -> $assetName (signed)"
+
+      - name: Upload checksums to release
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

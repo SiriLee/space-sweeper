@@ -209,6 +209,29 @@ export interface AppContext {
   settings: Settings;
 }
 
+/** An update announced by the release manifest. */
+export interface UpdateInfo {
+  /** Version of the announced release, for example `0.3.0`. */
+  version: string;
+  /** Version currently running; shown when the manifest is signed for another channel. */
+  currentVersion: string;
+  /** Release notes from the manifest, if the release provided any. */
+  notes: string | null;
+  /** RFC 3339 publish date from the manifest, if provided. */
+  date: string | null;
+}
+
+/**
+ * Progress of an update download. `phase` becomes `installing` once the
+ * package is verified and the installer is about to take over: on Windows the
+ * process exits at that point, so the UI must not wait for a promise to settle.
+ */
+export interface UpdateProgress {
+  phase: "downloading" | "installing";
+  downloaded: number;
+  total: number | null;
+}
+
 export interface ScanHistoryEntry {
   runId: string;
   scannedAt: string;

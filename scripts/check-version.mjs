@@ -31,6 +31,22 @@ if (new Set(Object.values(versions)).size !== 1) {
   errors.push(`version mismatch: ${JSON.stringify(versions)}`);
 }
 
+// The updater is part of the release contract: without a public key and an
+// HTTPS manifest the app would ship an update path that can never succeed.
+const updater = tauri.plugins?.updater;
+if (typeof updater?.pubkey !== "string" || updater.pubkey.trim() === "") {
+  errors.push("src-tauri/tauri.conf.json: plugins.updater.pubkey is missing");
+}
+const endpoints = updater?.endpoints;
+if (!Array.isArray(endpoints) || endpoints.length === 0) {
+  errors.push("src-tauri/tauri.conf.json: plugins.updater.endpoints is empty");
+} else if (!endpoints.every((url) => typeof url === "string" && url.startsWith("https://"))) {
+  errors.push("src-tauri/tauri.conf.json: every updater endpoint must use https");
+}
+if (tauri.bundle?.createUpdaterArtifacts !== true) {
+  errors.push("src-tauri/tauri.conf.json: bundle.createUpdaterArtifacts must be true");
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);

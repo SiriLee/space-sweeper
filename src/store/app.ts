@@ -20,9 +20,20 @@ import type {
   ScanProgress,
   ScanReport,
   Settings,
+  UpdateInfo,
+  UpdateProgress,
 } from "../types";
 
 export type Phase = "idle" | "scanning" | "results" | "cleaning" | "summary";
+
+export type UpdateStatus =
+  | "idle"
+  | "checking"
+  | "up-to-date"
+  | "available"
+  | "downloading"
+  | "installing"
+  | "failed";
 
 export interface AppState {
   ready: boolean;
@@ -41,6 +52,12 @@ export interface AppState {
   cleanRunId: string | null;
   cancelling: boolean;
   startingClean: boolean;
+  updateStatus: UpdateStatus;
+  updateInfo: UpdateInfo | null;
+  updateProgress: UpdateProgress | null;
+  updateError: AppError | null;
+  updatePromptOpen: boolean;
+  updateBannerDismissed: boolean;
   init: () => Promise<void>;
   startScan: () => Promise<void>;
   cancelScan: () => Promise<void>;
@@ -55,6 +72,11 @@ export interface AppState {
   clearError: () => void;
   goIdle: () => void;
   backToResults: () => void;
+  checkUpdate: (options?: { silent?: boolean }) => Promise<void>;
+  installUpdate: () => Promise<void>;
+  promptUpdate: () => void;
+  closeUpdatePrompt: () => void;
+  dismissUpdateBanner: () => void;
 }
 
 const emptyProgress = (): ScanProgress => ({
@@ -110,6 +132,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   cleanRunId: null,
   cancelling: false,
   startingClean: false,
+  updateStatus: "idle",
+  updateInfo: null,
+  updateProgress: null,
+  updateError: null,
+  updatePromptOpen: false,
+  updateBannerDismissed: false,
 
   async init() {
     if (initStarted) return;
@@ -124,6 +152,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       await subscribeToBackend();
       const history = await backend.scanHistory().catch(() => []);
       set({ lastScan: history[0] ?? null });
+      // One manifest request per launch. Failure is silent: the app works
+      // offline and a broken update check must never look like a scan error.
+      void get().checkUpdate({ silent: true });
     } catch (error) {
       set({ ready: true, error: toAppError(error) });
     }
@@ -269,6 +300,84 @@ export const useAppStore = create<AppState>((set, get) => ({
   backToResults() {
     if (!get().report) return;
     set({ phase: "results", cleanProgress: null, cancelling: false });
+  },
+
+  async checkUpdate(options) {
+    const { updateStatus } = get();
+    if (
+      updateStatus === "checking" ||
+      updateStatus === "downloading" ||
+      updateStatus === "installing"
+    ) {
+      return;
+    }
+    set({ updateStatus: "checking", updateError: null });
+    try {
+      const info = await backend.checkUpdate();
+      if (!info) {
+        set({ updateStatus: "up-to-date", updateInfo: null, updateProgress: null });
+        return;
+      }
+      set({
+        updateStatus: "available",
+        updateInfo: info,
+        updateProgress: null,
+        updateBannerDismissed: false,
+      });
+    } catch (error) {
+      if (options?.silent) {
+        set({ updateStatus: "idle", updateInfo: null, updateProgress: null });
+      } else {
+        set({ updateStatus: "failed", updateError: toAppError(error), updateProgress: null });
+      }
+    }
+  },
+
+  async installUpdate() {
+    const { updateInfo, updateStatus, phase } = get();
+    if (!updateInfo) return;
+    if (updateStatus === "downloading" || updateStatus === "installing") return;
+    // A running scan or cleanup must not be killed by the installer.
+    if (phase === "scanning" || phase === "cleaning") return;
+    set({
+      updatePromptOpen: false,
+      updateError: null,
+      updateStatus: "downloading",
+      updateProgress: { phase: "downloading", downloaded: 0, total: null },
+    });
+    try {
+      await backend.installUpdate((progress) => {
+        set({
+          updateProgress: progress,
+          updateStatus: progress.phase === "installing" ? "installing" : "downloading",
+        });
+      });
+      // On Windows the process exits while the installer runs, so reaching this
+      // line means the platform kept the app alive and a restart is pending.
+      set({ updateStatus: "installing" });
+    } catch (error) {
+      set({
+        updateStatus: "failed",
+        updateError: toAppError(error),
+        updateProgress: null,
+      });
+    }
+  },
+
+  promptUpdate() {
+    const { updateInfo, updateStatus, phase } = get();
+    if (!updateInfo) return;
+    if (updateStatus === "downloading" || updateStatus === "installing") return;
+    if (phase === "scanning" || phase === "cleaning") return;
+    set({ updatePromptOpen: true });
+  },
+
+  closeUpdatePrompt() {
+    set({ updatePromptOpen: false });
+  },
+
+  dismissUpdateBanner() {
+    set({ updateBannerDismissed: true });
   },
 }));
 

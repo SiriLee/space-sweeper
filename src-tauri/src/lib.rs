@@ -103,6 +103,11 @@ pub fn run() {
 
     let result = tauri::Builder::default()
         .manage(state)
+        // In-app updates. The manifest URL is a GitHub Releases asset
+        // (`latest.json`), never `api.github.com`: no token, no rate limit, and
+        // nothing device-specific is sent. Signature verification is mandatory
+        // and happens in the plugin before the installer is spawned.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             commands::scan_start,
             commands::scan_cancel,

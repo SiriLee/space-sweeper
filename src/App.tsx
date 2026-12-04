@@ -5,6 +5,8 @@ import { Toaster, toast } from "sonner";
 import { Header } from "./components/header";
 import { DiskFooter } from "./components/disk-footer";
 import { SettingsSheet } from "./components/settings-sheet";
+import { UpdateBanner } from "./components/update-banner";
+import { UpdateDialog } from "./components/update-dialog";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { applyLanguage } from "./locales";
 import { applyTheme, resolveTheme, watchSystemTheme, type ResolvedTheme } from "./lib/theme";
@@ -63,6 +65,7 @@ export default function App() {
     <TooltipProvider delayDuration={220} skipDelayDuration={120}>
       <div className="flex h-dvh min-h-[640px] flex-col overflow-hidden bg-bg text-fg">
         <Header onOpenSettings={() => setSettingsOpen(true)} />
+        {ready ? <UpdateBanner /> : null}
 
         <main className="min-h-0 flex-1 overflow-y-auto">
           {!ready ? (
@@ -83,6 +86,7 @@ export default function App() {
         {showFooter ? <DiskFooter /> : null}
 
         <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+        <UpdateDialog />
         <Toaster
           theme={resolvedTheme}
           position="bottom-right"

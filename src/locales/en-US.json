@@ -237,7 +237,27 @@
     "elevationHint": "Standard permissions cannot read some system folders.",
     "elevate": "Restart as administrator",
     "close": "Close",
-    "legal": "Manual only · No background service · No data leaves this machine"
+    "legal": "Manual only · No background service · No data leaves this machine",
+    "updates": "Updates",
+    "updateHint": "Delivered through GitHub Releases; only the version manifest is read, no device data is sent."
+  },
+  "update": {
+    "notChecked": "Not checked yet",
+    "checking": "Checking for updates…",
+    "upToDate": "You are up to date",
+    "available": "Version {{version}} is available",
+    "downloading": "Downloading update…",
+    "percent": "Downloading {{percent}}%",
+    "installing": "Installing; the app will reopen shortly…",
+    "checkFailed": "Could not check for updates",
+    "installFailed": "Update installation failed",
+    "checkNow": "Check for updates",
+    "install": "Install update",
+    "later": "Later",
+    "busyHint": "Finish the current scan or cleanup before installing.",
+    "confirmTitle": "Install Space Sweeper {{version}}",
+    "confirmBody": "The app closes automatically and reopens when the installation finishes. Settings and history are kept.",
+    "notesLabel": "Release notes"
   },
   "footer": {
     "systemDisk": "System disk",

@@ -9,6 +9,8 @@ import type {
   ScanReport,
   ScanStarted,
   Settings,
+  UpdateInfo,
+  UpdateProgress,
 } from "../../types";
 
 export type Unlisten = () => void;
@@ -29,6 +31,17 @@ export interface Backend {
   openLogsDir(): Promise<void>;
   relaunchElevated(): Promise<void>;
   scanHistory(): Promise<ScanHistoryEntry[]>;
+  /**
+   * Resolves to `null` when the running build is current. Throws when the
+   * manifest cannot be fetched or fails validation, which the UI reports as
+   * "could not check" rather than "up to date".
+   */
+  checkUpdate(): Promise<UpdateInfo | null>;
+  /**
+   * Downloads, verifies and installs the pending update. On Windows the app
+   * exits before this promise settles; callers must treat `installing` as final.
+   */
+  installUpdate(onProgress: (progress: UpdateProgress) => void): Promise<void>;
   onScanProgress(handler: (progress: ScanProgress) => void): Promise<Unlisten>;
   onScanDone(handler: (report: ScanReport) => void): Promise<Unlisten>;
   onScanError(handler: (error: AppError) => void): Promise<Unlisten>;

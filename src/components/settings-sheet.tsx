@@ -1,6 +1,7 @@
 import {
   FolderOpen,
   Languages,
+  LoaderCircle,
   Monitor,
   Moon,
   Palette,
@@ -113,6 +114,13 @@ export function SettingsSheet({
   const context = useAppStore((state) => state.context);
   const settings = useAppStore((state) => state.settings);
   const updateSettings = useAppStore((state) => state.updateSettings);
+  const updateStatus = useAppStore((state) => state.updateStatus);
+  const updateInfo = useAppStore((state) => state.updateInfo);
+  const updateProgress = useAppStore((state) => state.updateProgress);
+  const updateError = useAppStore((state) => state.updateError);
+  const checkUpdate = useAppStore((state) => state.checkUpdate);
+  const promptUpdate = useAppStore((state) => state.promptUpdate);
+  const phase = useAppStore((state) => state.phase);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
   async function save(patch: Partial<Settings>) {
@@ -143,6 +151,40 @@ export function SettingsSheet({
   }
 
   const elevated = context?.elevated ?? false;
+
+  const updateBusy = phase === "scanning" || phase === "cleaning";
+  const updatePercent =
+    updateProgress?.total && updateProgress.total > 0
+      ? Math.min(100, Math.round((updateProgress.downloaded / updateProgress.total) * 100))
+      : null;
+
+  let updateLabel: string;
+  switch (updateStatus) {
+    case "checking":
+      updateLabel = t("update.checking");
+      break;
+    case "up-to-date":
+      updateLabel = t("update.upToDate");
+      break;
+    case "available":
+      updateLabel = t("update.available", { version: updateInfo?.version ?? "" });
+      break;
+    case "downloading":
+      updateLabel =
+        updatePercent === null ? t("update.downloading") : t("update.percent", { percent: updatePercent });
+      break;
+    case "installing":
+      updateLabel = t("update.installing");
+      break;
+    case "failed":
+      updateLabel = updateInfo ? t("update.installFailed") : t("update.checkFailed");
+      break;
+    default:
+      updateLabel = t("update.notChecked");
+  }
+
+  const updateInProgress = updateStatus === "downloading" || updateStatus === "installing";
+  const updateCanInstall = updateStatus === "available" || (updateStatus === "failed" && updateInfo !== null);
 
   return (
     <Sheet
@@ -255,6 +297,38 @@ export function SettingsSheet({
               <dt className="text-subtle">{t("settings.ruleCountLabel")}</dt>
               <dd className="tabular font-medium">{context?.ruleCount ?? 0}</dd>
             </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-subtle">{t("settings.updates")}</dt>
+              <dd className="flex items-center gap-2">
+                <span
+                  className="text-[11px] text-muted"
+                  title={updateError?.detail ?? updateError?.message}
+                >
+                  {updateLabel}
+                </span>
+                {updateInProgress || updateStatus === "checking" ? (
+                  <LoaderCircle className="h-3.5 w-3.5 animate-spin text-subtle" />
+                ) : updateCanInstall ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={promptUpdate}
+                    disabled={updateBusy}
+                    title={updateBusy ? t("update.busyHint") : undefined}
+                  >
+                    {t("update.install")}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void checkUpdate()}
+                  >
+                    {updateStatus === "failed" ? t("common.retry") : t("update.checkNow")}
+                  </Button>
+                )}
+              </dd>
+            </div>
             <div className="space-y-1 pt-1">
               <dt className="text-subtle">{t("settings.logs")}</dt>
               <dd className="flex items-center gap-2">
@@ -276,6 +350,7 @@ export function SettingsSheet({
               </dd>
             </div>
           </dl>
+          <p className="mt-2 text-[10.5px] leading-4 text-subtle">{t("settings.updateHint")}</p>
         </Section>
       </div>
     </Sheet>

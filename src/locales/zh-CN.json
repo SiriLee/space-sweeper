@@ -232,7 +232,27 @@
     "elevationHint": "标准权限无法读取部分系统目录。",
     "elevate": "以管理员身份重启",
     "close": "关闭",
-    "legal": "手动触发 · 不常驻 · 不上传数据"
+    "legal": "手动触发 · 不常驻 · 不上传数据",
+    "updates": "更新",
+    "updateHint": "通过 GitHub Releases 分发；只读取版本清单，不发送设备信息。"
+  },
+  "update": {
+    "notChecked": "尚未检查",
+    "checking": "正在检查更新…",
+    "upToDate": "已是最新版本",
+    "available": "有可用版本 {{version}}",
+    "downloading": "正在下载更新…",
+    "percent": "正在下载 {{percent}}%",
+    "installing": "正在安装，应用即将重新打开…",
+    "checkFailed": "无法检查更新",
+    "installFailed": "更新安装失败",
+    "checkNow": "检查更新",
+    "install": "安装更新",
+    "later": "稍后",
+    "busyHint": "扫描或清理完成后再安装更新。",
+    "confirmTitle": "安装 Space Sweeper {{version}}",
+    "confirmBody": "应用会自动关闭，安装完成后重新打开。设置与历史会保留。",
+    "notesLabel": "发布说明"
   },
   "footer": {
     "systemDisk": "系统盘",

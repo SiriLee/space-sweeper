@@ -28,6 +28,7 @@ T1 的边界严格等于"重建是否需要成本"：只收 R0/R1、误删后果
 - **活引用保护**：浏览器、编辑器、同步客户端运行时整条规则跳过；重解析点、云占位、`keep` 模式永远不删。
 - **权限透明**：标准权限下系统项显示为不可访问；显式点击"以管理员身份重启"补全，不自动提权。
 - **统一青绿色主题 + 中英双语**：品牌色取自应用图标，深浅色共用一套设计令牌；所有 UI 文案与 74 条规则名称都有 zh-CN / en-US 两套，规则名与规则文件由脚本校验。
+- **应用内更新**：安装版启动时静默检查一次 GitHub Releases 清单，用户确认后才下载安装；更新包签名由 Tauri updater 强制校验，无需额外服务端。
 - **可预览**：不启动 Tauri 也能用 Mock 后端在浏览器里完整体验扫描/清理/设置流程。
 
 ## 安全设计
@@ -124,16 +125,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass \
 
 `scripts/windows/env.ps1` 会自动发现 Visual Studio/MSVC，并把 `CARGO_TARGET_DIR` 放到 Windows 原生盘（UNC 路径不支持 Cargo 增量锁）。便携工具链或自定义 target 目录写在 `scripts/windows/env.local.ps1`（已 gitignore），或用 `SWEEPER_MSVC_ROOT` / `SWEEPER_TARGET_DIR` 环境变量。
 
-### 内测安装（GitHub Releases）
+### 安装与更新（GitHub Releases）
 
-发版由 GitHub Actions 完成：推送 `v*` tag（或手动触发 **Release** workflow）会在 Windows runner 上构建 NSIS 安装包与便携 exe，并创建 **prerelease**。
+发版由 GitHub Actions 完成：推送 `v*` tag（或手动触发 **Release** workflow）会在 Windows runner 上构建 NSIS 安装包、签名更新包并发布正式 release。
 
-- 下载：<https://github.com/SiriLee/space-sweeper/releases/tag/v0.1.1>
+- 下载：<https://github.com/SiriLee/space-sweeper/releases/latest>
 - 安装包为 **current-user**（安装不需要管理员权限）；系统项清理仍由应用内按钮显式提权。
-- 安装包**未签名**，SmartScreen 可能提示“未知发布者”；内测请核对 `checksums.txt` 的 SHA256。
-- **T1 清理是永久删除**，内测请使用可还原的测试机或合成目录。
+- 安装包**未签名**，SmartScreen 可能提示“未知发布者”；请核对 `checksums.txt` 的 SHA256。
+- **安装版会自行更新**：启动时静默检查一次清单，用户确认后下载安装；应用自动退出并在安装完成后重新打开。便携 exe 不再发布（没有安装器就无法自更新）。
+- **T1 清理是永久删除**，请使用可还原的测试机或合成目录。
 
-发版流程、版本策略与内测清单见 [CI/CD 与内测发版](docs/release.md)。
+更新链路（清单、签名、失败模式）见 [应用内更新](docs/update.md)；发版流程、密钥管理与验收清单见 [CI/CD 与发版](docs/release.md)。
 
 ### 开发 CLI
 
@@ -167,10 +169,11 @@ CLI 的 `clean` 必须显式 `--yes`；扫描是只读的，可随时运行。
 - [实现架构与契约：数据模型、扫描/清理流水线、IPC、UI、i18n](docs/architecture.md)
 - [规则参考：191 条规则的完整说明](docs/rule-reference.md)
 - [验证记录：单测、真实机扫描、Tauri 联调、构建结果](docs/verification.md)
-- [CI/CD 与内测发版：工作流、tag、安装包、签名](docs/release.md)
+- [应用内更新：清单、签名、安装时序、失败模式](docs/update.md)
+- [CI/CD 与发版：工作流、tag、安装包、密钥管理](docs/release.md)
 
 ## 状态
 
-v1 已实现并完成第一轮验证：74 条规则、只读扫描、按类选择、直接清理、跳过原因报告、中英双语与深浅色、Tauri Windows 构建，并通过 GitHub Actions 发布 NSIS 内测 prerelease。诊断类转储（内核/实时/应用崩溃）与 IIS 日志默认不勾选。真实机只读扫描 2.2 GiB / 6,389 文件 / 1.22 秒；清理安全性由合成目录集成测试覆盖（本轮未在真机执行删除）。详见 [验证记录](docs/verification.md)。
+v1 已实现并完成第一轮验证：74 条规则、只读扫描、按类选择、直接清理、跳过原因报告、中英双语与深浅色、Tauri Windows 构建，并通过 GitHub Actions 发布 NSIS 安装包与应用内更新。诊断类转储（内核/实时/应用崩溃）与 IIS 日志默认不勾选。真实机只读扫描 2.2 GiB / 6,389 文件 / 1.22 秒；清理安全性由合成目录集成测试覆盖（本轮未在真机执行删除）。详见 [验证记录](docs/verification.md)。
 
 下一步：T2/D 只读归因报告、空目录年龄策略、Authenticode 签名、硬链接去重。
