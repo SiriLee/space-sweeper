@@ -161,3 +161,15 @@ UI 同步：
 - NSIS 安装包已启用并由 GitHub Actions 发布为 prerelease `v0.1.1`：<https://github.com/SiriLee/space-sweeper/releases/tag/v0.1.1>。
 - 安装包为 current-user；v0.1.1 在本机做静默安装/卸载冒烟：安装 exit 0、注册表 Uninstall 项显示 0.1.1、安装版可启动、卸载 exit 0、目录与注册表清理干净。
 - release assets：`Space.Sweeper_0.1.1_x64-setup.exe`（约 1.9 MB）、`space-sweeper_windows_x64.exe`（约 5.3 MB）、`checksums.txt`；SHA256 已下载复核（`sha256sum -c` OK）。
+
+## 9. 更新链路（v0.3.0）
+
+- **仓库可见性**：切换为 public。更新源是 Release 资产，匿名读取是前提；私库资产需要 token，不能内置到桌面端。
+- **机制**：`tauri-plugin-updater` 2.14.1 / `@tauri-apps/plugin-updater` 2.14.1；清单地址 `https://github.com/SiriLee/space-sweeper/releases/latest/download/latest.json`，全程不访问 `api.github.com`（无 token、无限速、CDN 缓存）。
+- **签名**：生成 minisign 密钥对；公钥写入 `tauri.conf.json`，私钥与密码保存在 `~/.tauri/space-sweeper/`（0600）并写入 Actions Secrets。签名验证不可关闭，换钥会让旧客户端无法自动升级。
+- **构建**：`bundle.createUpdaterArtifacts: true`；NSIS current-user 安装；updater `installMode: passive`；能力仅 `updater:allow-check` 与 `updater:allow-download-and-install`。
+- **发版**：`tauri-action` 设置 `includeUpdaterJson: true`、`prerelease: false`、`uploadPlainBinary: false`；新增 `Verify updater manifest` 步骤，校验 `latest.json` 存在、签名非空、`url` 指向真实资产。便携 exe 不再发布（无法自更新）。
+- **本地验证**：typecheck、vitest 28 项、i18n、version（含 updater 配置校验）、生产构建全部通过；浏览器 Mock 以 `?update=0.3.0` 覆盖横幅、设置页、确认弹窗三态，zh-CN / en-US 均正常；扫描或清理期间安装入口被禁用。
+- **CI**：run `47336923493` 全绿（Frontend 23s / Rust Linux 48s / Windows check 约 10 分钟），Windows job 的 `cargo check -p space-sweeper` 覆盖插件接入。
+- **未验证（需 Windows 真机 + 一次正式发版）**：安装 vN → 发布 vN+1 → 自动更新往返；断网/404/签名不匹配的实际表现。发布第一个带 updater 的版本后应按 [release.md §7](release.md) 跑一遍。
+- **升级链起点**：v0.2.0 及更早版本没有 updater，需要手动安装第一个带更新能力的版本（建议 v0.3.0），之后才进入自动更新。
