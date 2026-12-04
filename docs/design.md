@@ -1,7 +1,7 @@
 # Space Sweeper · 设计说明
 
 > **说明文档，非规格。** 扫描范围的规格见 [`rules.t1.yaml`](../rules.t1.yaml)。
-> **状态**：设计冻结；v1 已进入实现。实现阶段的三处修订（直接删除、取消 mtime 剪枝、执行器收敛）见 [architecture.md](architecture.md) §1.3。
+> **状态**：设计冻结；v1 已实现并完成第一轮验证。实现阶段的三处修订（直接删除、取消 mtime 剪枝、执行器收敛）见 [architecture.md](architecture.md) §1.3。
 > **范围**：只做基础档（T1），74 条规则。
 > 本文表达方案与判断依据，不是接口契约。规则明细见 [rule-reference.md](rule-reference.md)。
 

@@ -74,7 +74,7 @@ T2/D/X 保留为**参考手册**：深度清理由用户手动或 AI 辅助完�
 
 | ID | 路径 | 契约 | R | 档 | 备注 |
 |---|---|---|---|---|---|
-| `WIN-LOG-CBS` | `C:\Windows\Logs\CBS\CBS.log`、`CbsPersist_*.log`、`*.cab` | 过期 | R0 | **T1** | 组件损坏的机器上可到 10 GB+。**单条收益最高的日志规则**。可能被 TrustedInstaller 持有，失败重试即可 |
+| `WIN-LOG-CBS` | `C:\Windows\Logs\CBS\CBS.log`（T1；`CbsPersist_*.log`、`*.cab` 为候选，尚未入 v1） | 过期 | R0 | **T1** | 组件损坏的机器上可到 10 GB+。**单条收益最高的日志规则**。可能被 TrustedInstaller 持有，失败重试即可 |
 | `WIN-LOG-DISM` | `C:\Windows\Logs\DISM\dism.log` | 过期 | R0 | **T1** | 同上，可增长到数 GB |
 | `WIN-LOG-WU` | `C:\Windows\Logs\WindowsUpdate\*.etl` | 过期 | R0 | **T1** | 保留最近 3 天 |
 | `WIN-LOG-MOSETUP` | `C:\Windows\Logs\MoSetup\*.log` | 过期 | R0 | **T1** | 就地升级日志 |
