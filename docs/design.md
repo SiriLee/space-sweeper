@@ -1,8 +1,8 @@
 # Space Sweeper · 设计说明
 
 > **说明文档，非规格。** 扫描范围的规格见 [`rules.t1.yaml`](../rules.t1.yaml)。
-> **状态**：设计冻结，未实现。
-> **范围**：只做基础档（T1），82 条规则。
+> **状态**：设计冻结；v1 已进入实现。实现阶段的三处修订（直接删除、取消 mtime 剪枝、执行器收敛）见 [architecture.md](architecture.md) §1.3。
+> **范围**：只做基础档（T1），74 条规则。
 > 本文表达方案与判断依据，不是接口契约。规则明细见 [rule-reference.md](rule-reference.md)。
 
 ---
@@ -264,17 +264,19 @@ rules:
 ### 4.7 执行
 
 ```
-C:\ProgramData\SpaceSweeper\quarantine\<runId>\<volume>\<原绝对路径>
+T1：预演 → 用户确认 → DeleteFileW（逐项复核）→ 空目录回收
 ```
 
-1. 同卷 `MoveFileEx`（原子），天然完成"能否删除"的终检
-2. 失败记错误码，继续下一项
-3. 保留 7 天，可整体撤销
-4. 跨卷时隔离区按卷就近创建，否则退化为直接删除并标注
+1. **不建隔离区**：T1 是 R0/R1、C0/C1 的可再生成内容；把数 GB 缓存移动到隔离区既不能立刻释放空间，又引入跨卷、权限与隔离区清理的新故障面。可撤销性留给 T2。
+2. 删除前逐项复核：路径在规则 root 内、非 root 本身、非 reparse point / 云占位、mtime 仍早于阈值、未命中 `keep`。
+3. 失败记错误码，继续下一项；共享冲突重试 3 次后记 `LOCKED`。
+4. 目录只做空目录回收，从叶子向上，永不删除规则 root。
 
 三条不变量：**保留目录骨架**、**逐项独立**、**幂等可续**。
 
-错误分类：`LOCKED` / `DENIED` / `REPARSE` / `PATH_TOO_LONG` / `IO_ERROR`。
+错误分类（UI 以 i18n 映射）：`locked` / `denied` / `needs_admin` / `owner_running` / `reparse_point` / `cloud_placeholder` / `path_too_long` / `io_error` / `not_found` / `protected` / `cancelled` / `root_missing`。
+
+**直接删除不可撤销**，因此执行前必须展示选中体积/文件数与不可逆说明，执行后必须报告跳过原因；这是 v1 的安全边界，也是产品诚实的代价。
 
 ### 4.8 记录与归因
 
@@ -294,33 +296,32 @@ C:\ProgramData\SpaceSweeper\quarantine\<runId>\<volume>\<原绝对路径>
 
 ```yaml
 - id: SYS-TEMP-USER
-  tier: T1
+  domain: A
   pack: core
   scope: user
+  executor: file
+  age_days: 7
   paths:
-    - "%LOCALAPPDATA%\\Temp"
-  match: { age_days: 7 }
+    - "%LOCALAPPDATA%\\Temp\\**"
   keep: ["**/*.lock", "clr-debug-pipe*", "dotnet-diagnostic-*"]
   owner_process: []
-  executor: file
-  measure: allocation
-  verified_against: "win11>=22h2"
 ```
 
 | 字段 | 说明 |
 |---|---|
 | `paths` | **候选集**，按存在性命中；产品改路径时只需追加，不写死单一目录 |
-| `pack` | `core` / `browser` / `electron` / `dev-lite` / `app-lite`，由探测激活 |
-| `executor` | `file` / `api` / `command`。回收站走 `api`；DISM/pnputil 走 `command` |
-| `verified_against` | 针对哪个产品版本验证过，用于发现规则失效 |
+| `pack` | `core` / `browser` / `dev` / `app` / `cloud` / `virt`，与 UI 一级分类一致 |
+| `domain` | 生产者域 `A`–`R`，用于二级分组与规则参考对照 |
+| `executor` | v1 只有 `file` 与 `api_recycle`；命令执行器属于 D 类，不在 T1 |
+| `keep` / `owner_process` | 活引用与 `keep` 模式保护；命中则保护或整条跳过，不硬删 |
 
 ### 5.2 权限
 
-默认标准用户扫描；系统级规则打包成清单交给**一次**提权子进程执行并回传结果。提权进程只接收规则 ID，自行解析路径，避免变成任意文件删除器。
+默认标准用户扫描；系统级规则在未提权时显示为 `unscanned` / `needs_admin`，由用户显式点击"以管理员身份重启"（`ShellExecuteW` + `runas`）后重新扫描。提权进程只接收规则 ID，路径始终由 core 从规则文件解析，避免变成任意文件删除器。**不做自动提权**。
 
 ### 5.3 调度
 
-默认每周一次；空闲（`GetLastInputInfo` > 5 分钟）、非电池时触发；失败项不阻塞。
+**v1 不做调度。** 仅手动触发：不常驻、不自启、不定时清理。未来若恢复调度，必须作为独立开关并重新评估"无人值守时用户意图缺失"的保守判据。
 
 ### 5.4 红线
 
@@ -367,9 +368,9 @@ C:\ProgramData\SpaceSweeper\quarantine\<runId>\<volume>\<原绝对路径>
 | 活跃状态检测的具体策略 | 实测误报率，再定"跳过 / 重试 / 提示" |
 | `LogFiles` 子目录白名单 | 运行时枚举 + 静态型判定，不写死 |
 | 各规则年龄阈值 | 默认值 + 跳过率调优 |
-| 权限三态的 UI 呈现 | 先定数据模型 |
-| 隔离区保留期与容量上限 | 先做可撤销，再调参 |
-| 计划任务频率与空闲判定 | 默认每周，暴露开关 |
+| 权限三态的 UI 呈现 | 已定：`hit/empty/unscanned/absent/error` + 跳过原因码 |
+| 直接删除的风险提示 | 已定：预演 + 二次确认 + 跳过原因报告；不做隔离区 |
+| 调度 | v1 明确不做；未来作为独立开关重新评估 |
 | 多用户 SID 遍历 | 先支持当前用户 |
 | 规则热更新 | 先内置，再考虑远程 |
 
@@ -382,7 +383,7 @@ C:\ProgramData\SpaceSweeper\quarantine\<runId>\<volume>\<原绝对路径>
 | 阶段 | 范围 | 交付 |
 |---|---|---|
 | M1 可观测 | 只扫描、只报告、不删除；T1 全量规则 | CLI + JSON，验证计量准确性 |
-| M2 基础档 | T1 + 隔离区 + 撤销 + 预演 + 提权子进程 | 可发布版本 |
+| M2 基础档 | T1 + 预演 + 直接删除 + 跳过原因 + 提权重启（无隔离区） | GUI 可发布版本 |
 | M3 归因 | 未知大目录发现 + 增长趋势 + 指向性建议 | 防膨胀闭环 |
 
 M1 单独存在的意义：**先证明测得到，再证明删得对。**
@@ -393,7 +394,7 @@ M1 单独存在的意义：**先证明测得到，再证明删得对。**
 
 1. **计量准确**：报告回收量与清理前后 `GetDiskFreeSpaceEx` 差值误差 < 5%（硬链接场景单独说明）
 2. **零误删**：在 junction、云占位、硬链接、长路径、只读 ACL、中文路径、占用中的测试集上，不删白名单外文件
-3. **可撤销**：任意一次清理可完整还原
+3. **可解释**：任意一次清理的结果包含选中量、实际删除量、跳过原因分布与样本；直接删除不可撤销，必须在执行前明确告知
 4. **幂等**：连续运行两次，第二次命中量接近 0
 5. **不卡机**：全量扫描 CPU < 10%，可中断
 6. **诚实报告**：跳过项有原因分类，可展开查看

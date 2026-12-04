@@ -1,0 +1,127 @@
+# Space Sweeper · 验证记录
+
+> 验证对象：v0.1.0 实现基线（74 条 T1 规则、Rust core、Tauri 2 外壳、React UI）。
+> 方法：Linux 单测 + Windows 单测 + 真实机只读扫描 + 合成目录清理 + 浏览器/真实 WebView 截图 + 代码审查。
+> **本轮没有在真实机上执行清理**；清理安全性由合成目录集成测试覆盖，避免误删真机数据。
+
+---
+
+## 1. 环境
+
+| 项 | 值 |
+|---|---|
+| 开发环境 | WSL2 Ubuntu 24.04，源码在 WSL；Windows 侧构建 |
+| Windows | Windows 11；C: 210 GB / D: 741.6 GB / 另有 E: |
+| Rust | Windows stable 1.100，MSVC 14.44，Windows SDK 10.0.26100 |
+| Node | 24.22（WSL 前端构建）；WebView2 158 |
+| 权限 | 标准用户（非管理员），未触发 UAC |
+
+## 2. 自动化测试
+
+### 2.1 Rust
+
+```text
+Linux:   cargo test -p space-sweeper-core -p space-sweeper-cli
+         core lib 56 + core integration 4 + CLI 3 = 63 passed, 0 failed
+Windows: scripts/windows/cargo.ps1 test -p space-sweeper-core -p space-sweeper-cli
+         core lib 52（4 个 cfg(unix) 排除）+ integration 4 + CLI 3 = 59 passed, 0 failed
+Clippy:  cargo clippy -p space-sweeper-core -p space-sweeper-cli --all-targets  → 0 warnings
+```
+
+覆盖点：
+
+- 规则 schema v2 校验：通配 ID、未知字段、相对路径、`**` 段规则、回收站路径、重复 ID。
+- 路径：环境变量展开、未知变量报错、`.`/`..` 规范化、长路径、根去重与遮蔽。
+- 扫描：absent / empty / hit / unscanned 四态；部分不可读子目录使规则保留 `denied` 并标记 root `partial`；reparse/symlink 不跟随；年龄边界；`keep` 保护；分配大小回退。
+- 清理：只删 root 内、非 root、未过期、未 keep 的文件；空目录回收；二次清理幂等；管理员规则在标准权限下整条跳过；回收站 `$I`/`$R` 成对删除。
+- 真实机只读扫描通过 CLI 与 Tauri 两条路径执行；clean 命令在 CLI 中必须显式 `--yes`。
+
+### 2.2 前端
+
+```text
+npm run typecheck    ✅
+npm run build        ✅  dist/，1811 modules，约 513 kB / gzip 156 kB（仅 Vite 大 chunk 提示）
+npm run check:i18n   ✅  74 rules × zh-CN/en-US，无缺失/多余规则文案
+npm run test         ✅  4 files / 27 tests
+```
+
+覆盖：字节/百分比/时长格式化、类别三态、默认选择（排除 ownerRunning / needsAdmin / unscanned）、聚合分组、英文复数。
+
+### 2.3 视觉
+
+- 浏览器 Mock 四态 + 设置 + 清理确认 + 汇总：`docs/assets/screenshot-*.png`。
+- 真实 Tauri WebView（通过 WebView2 CDP 驱动，真实 IPC）：`screenshot-app-idle/results/expanded/clean-dialog.png`。
+- 1207×980 展示图：`screenshot-results.png`、`screenshot-results-dark-en.png`、`screenshot-summary.png`。
+- 900×640 最小窗口无横向溢出（前端自测记录）。
+
+## 3. 真实机只读扫描
+
+命令（Windows CLI）：
+
+```powershell
+cargo run -p space-sweeper-cli -- scan --json %TEMP%\sweep-report.json
+```
+
+结果（run `scan-1796359158314`）：
+
+| 指标 | 值 |
+|---|---|
+| 规则 | 74（hit 15 / empty 22 / unscanned 5 / absent 32 / error 0） |
+| 可回收 | **2.2 GiB / 6,378 文件** |
+| 目录 | 17,949（其中 12,775 个空目录） |
+| 跳过 | denied 13、protected 1、reparse/cloud 2 |
+| 耗时 | 1,586 ms（标准用户） |
+| 提权 | 否 |
+
+Top 命中：
+
+| 规则 | 命中 |
+|---|---|
+| `DEV-VSC-VSIX` | 645.8 MiB / 23 文件 |
+| `DEV-VSC-CACHE` | 407.5 MiB / 1,016 文件 |
+| `DEV-VSC-CRASH` | 398.5 MiB / 13 文件 |
+| `BR-CHROME-CRX` | 223.7 MiB / 28 文件 |
+| `BR-EDGE-CACHE` | 509.4 MiB / 4,167 文件 |
+| `BR-CHROME-CODE` | 83.7 MiB / 791 文件 |
+
+诚实性核对：
+
+- 5 条 `unscanned` 均为整条 root 不可读（SYS-TEMP-SVC/NETSVC/LOCALSVC、WIN-UPD-DO2、WIN-CRASH-LIVE），未渲染为 0。
+- `SYS-TEMP-USER` 有 4 个不可读子目录，`resolved` 标记 `partial`，`denied=4`；UI 显示“部分可读”。
+- 独立 PowerShell 交叉验证：`%LOCALAPPDATA%\Temp` 目录数 **16,634**，与扫描 `dirs=16,634` 一致；该目录 7 天前旧文件 0，与 `bytes=0` 一致。
+- 回收站 3 个 `$I` 缺少 `$R`（D: 用户 SID 下确实只有孤立头文件），按损坏项跳过并写 warning；未删除孤立头文件。
+
+## 4. Tauri 端到端
+
+- 真实 exe 启动成功，窗口标题 `Space Sweeper`；`get_app_context` 返回真实卷、规则版本、设置、日志目录。
+- 通过 WebView2 远程调试驱动真实 UI：点击“开始扫描” → 真实 IPC → 事件进度 → 约 1.7 s 后结果页显示 **2.2 GB / 6,378 文件 / 选中 514 MB**；与 CLI 报告一致。扫描提示（回收站 3 个孤立 `$I`）在结果页可展开查看。
+- 打开真实“确认清理”对话框（559 文件 / 226 MB / 4 规则）后取消，**未执行删除**。
+- 云占位判定额外覆盖 `FILE_ATTRIBUTE_RECALL_ON_OPEN` 与 `FILE_ATTRIBUTE_OFFLINE`（保守跳过）；回收站根目录也会先做 reparse 检查。
+- 启动时规则校验失败会弹原生错误框并退出；设置写 `%APPDATA%\SpaceSweeper\settings.json`，日志写 `%LOCALAPPDATA%\SpaceSweeper\logs\`，扫描历史写 `history/scan-*.json`（已验证文件生成）。
+- 生产 CSP 下 WebView 正常加载与 IPC；`favicon.svg` 返回 200；无控制台错误。
+
+## 5. Windows 构建
+
+```text
+debug:   %CARGO_TARGET_DIR%\debug\space-sweeper.exe
+release: %CARGO_TARGET_DIR%\release\space-sweeper.exe
+```
+
+默认 `%TEMP%\space-sweeper-target`；本机通过 `scripts/windows/env.local.ps1`（gitignore）指向 WSL 可访问的原生盘。
+
+`scripts/windows/build.ps1 -SkipFrontend -Release` 复用 WSL 已构建的 `dist/`；原生 Windows 开发可省略 `-SkipFrontend`，由脚本调用 `npm run build`。
+
+最终 release exe 已启动并通过 WebView2 CDP 驱动真实扫描：**2.2 GB / 6,378 文件 / 选中 514 MB / 0 console errors**；与 debug 构建和 CLI 报告一致。
+
+## 6. 审查结论与已知限制
+
+- 前端不能传路径；`clean_start` 只接受 rule id，core 重新解析。已由集成测试 `clean_is_addressed_by_rule_id_only` 验证。
+- 删除前逐项复核；合成目录测试覆盖 root 保护、keep、未过期、幂等、空目录回收。
+- 空目录回收只看“是否真空”，不叠加年龄阈值；root 永远保留，目录本身不计入可回收字节。审查判断这与冻结契约不冲突（v1 可接受）；若未来要求“空目录也按龄”，应新增字段。
+- 硬链接不做逐文件去重；回收站按 `$I`/`$R` 项处理，`$R` 未删净时保留 `$I`（避免无头 payload），取消时可能留下孤立 `$I`，下次扫描会提示损坏而不删除。
+- **长路径**：分配大小/删除使用 `\\?\`，目录遍历仍依赖系统 LongPaths；未开启时超长路径会以 denied/path_too_long 跳过（不会误删，但少报）。
+- **TOCTOU 残余风险**：扫描与删除之间若祖先目录被替换为 junction，词法 root 检查无法完全封死；v1 威胁模型不含“删除窗口内主动替换 junction”的本地攻击者。
+- **预览与执行的时间差**：clean 重新遍历并重新判断年龄，确认框停留期间跨阈值的文件可能被执行删除；安全复核仍在，但实际集合可能略大于预览。
+- 非管理员无法读取其他用户/系统 SID 与系统目录，报 denied/unscanned；提权由用户显式触发。
+- 真实机清理未执行（安全考虑）；发布前如需要，建议先在一台可还原的测试机或合成目录上跑完整 clean 流程。
+- Tauri release 构建已通过；安装包（MSI/NSIS）暂未开启，`bundle.active=false`，当前交付为独立 exe。

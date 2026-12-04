@@ -1,2 +1,11 @@
-# 一次性产物：实测证据、扫描输出、构建缓存
+# One-off artifacts: audit evidence, scan reports, build caches
 tmp/
+target/
+node_modules/
+dist/
+src-tauri/gen/
+.vite/
+*.log
+
+# Machine-local Windows toolchain overrides
+scripts/windows/env.local.ps1

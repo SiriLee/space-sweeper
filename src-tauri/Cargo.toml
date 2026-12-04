@@ -1,0 +1,37 @@
+[package]
+name = "space-sweeper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "A lightweight, principle-driven Windows disk cleaner"
+
+[lib]
+name = "space_sweeper_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "space-sweeper"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+serde.workspace = true
+serde_json.workspace = true
+space-sweeper-core = { path = "../crates/core" }
+chrono.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender = "0.2"
+uuid.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = [
+  "Win32_Foundation",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }

@@ -1,713 +1,819 @@
-# Space Sweeper — T1 扫描范围（权威来源）
+# Space Sweeper - T1 scan scope (authoritative source)
 #
-# 代码只读取本文件；不在本文件中的路径一律不扫描。
-# 判定依据与说明见 docs/rule-reference.md，本文件是唯一权威定义。
-version: 1
+# Code reads only this file; paths not listed here are never scanned.
+# Rationale and rule notes: docs/rule-reference.md. This file is the only
+# authoritative definition of WHAT may be scanned and cleaned.
+#
+# Schema v2 (validated by crates/core/src/rules.rs):
+#   id             unique DOMAIN-NAME (uppercase, no wildcards)
+#   domain         producer domain A-R (see docs/rule-reference.md)
+#   pack           UI/top-level group: core | browser | dev | app | cloud | virt
+#   scope          user | machine (machine implies admin for cleaning)
+#   resolver       optional: fixed_volumes | steam_libraries | known_folders
+#   executor       file | api_recycle
+#   age_days       minimum age in days; must be >= 1
+#   paths          absolute / %VAR% patterns, or relative when resolver is set
+#   keep           optional glob patterns (matched against path relative to the
+#                  resolved root) that are never deleted
+#   owner_process  optional process names; if any is running, the rule is skipped
+#
+# Wildcards: '*' matches one path segment; '**' matches any depth and must be a
+# complete segment (at the end or in the middle).
+version: 2
 rules:
-  - id: SYS-TEMP-USER
-    domain: A
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Temp\**'
-      - '%TEMP%\**'
-  - id: SYS-TEMP-MACHINE
-    domain: A
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\Temp\**'
-  - id: SYS-TEMP-SVC
-    domain: A
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\SystemTemp\**'
-  - id: SYS-TEMP-SYSTEM
-    domain: A
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\System32\config\systemprofile\AppData\Local\Temp\**'
-  - id: SYS-TEMP-NETSVC
-    domain: A
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\ServiceProfiles\NetworkService\AppData\Local\Temp\**'
-  - id: SYS-TEMP-LOCALSVC
-    domain: A
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\ServiceProfiles\LocalService\AppData\Local\Temp\**'
-  - id: SYS-TEMP-BOOST
-    domain: A
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\ProgramData\boost_interprocess\**'
-  - id: WIN-UPD-DOWNLOAD
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\SoftwareDistribution\Download\**'
-  - id: WIN-UPD-DO
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\SoftwareDistribution\DeliveryOptimization\**'
-  - id: WIN-UPD-DO2
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache\**'
-  - id: WIN-UPD-BT
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 30
-    paths:
-      - 'C:\$WINDOWS.~BT\**'
-  - id: WIN-UPD-WS
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 30
-    paths:
-      - 'C:\$WINDOWS.~WS\**'
-  - id: WIN-UPD-REAGENT
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 30
-    paths:
-      - 'C:\$WinREAgent\**'
-  - id: WIN-UPD-PANTHER
-    domain: B
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\Panther\**'
-  - id: WIN-LOG-CBS
-    domain: C
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 1
-    paths:
-      - 'C:\Windows\Logs\CBS\CBS.log'
-  - id: WIN-LOG-DISM
-    domain: C
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 1
-    paths:
-      - 'C:\Windows\Logs\DISM\dism.log'
-  - id: WIN-LOG-WU
-    domain: C
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 3
-    paths:
-      - 'C:\Windows\Logs\WindowsUpdate\*.etl'
-  - id: WIN-LOG-MOSETUP
-    domain: C
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\Logs\MoSetup\*.log'
-  - id: WIN-LOG-SIH
-    domain: C
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\Logs\SIH\*.log'
-  - id: WIN-LOG-IIS
-    domain: C
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\inetpub\logs\LogFiles\**'
-  - id: WIN-CRASH-MEMORY
-    domain: D
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\MEMORY.DMP'
-  - id: WIN-CRASH-MINIDUMP
-    domain: D
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\Minidump\*.dmp'
-  - id: WIN-CRASH-LIVE
-    domain: D
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\Windows\LiveKernelReports\**\*.dmp'
-  - id: WIN-CRASH-WER-MACHINE
-    domain: D
-    pack: core
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\ProgramData\Microsoft\Windows\WER\ReportQueue\**'
-      - 'C:\ProgramData\Microsoft\Windows\WER\ReportArchive\**'
-      - 'C:\ProgramData\Microsoft\Windows\WER\Temp\**'
-  - id: WIN-CRASH-WER-USER
-    domain: D
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Windows\WER\ReportQueue\**'
-      - '%LOCALAPPDATA%\Microsoft\Windows\WER\ReportArchive\**'
-      - '%LOCALAPPDATA%\Microsoft\Windows\WER\Temp\**'
-  - id: WIN-CRASH-USERDUMPS
-    domain: D
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\CrashDumps\*.dmp'
-  - id: WIN-CACHE-THUMB
-    domain: E
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db'
-  - id: WIN-CACHE-ICON
-    domain: E
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db'
-  - id: WIN-CACHE-THUMBDEL
-    domain: E
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Windows\Explorer\ThumbCacheToDelete\**'
-  - id: WIN-CACHE-INET
-    domain: E
-    pack: core
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Windows\INetCache\**'
-  - id: WIN-POL-RECYCLE
-    domain: G
-    pack: core
-    scope: machine
-    resolver: fixed_volumes
-    executor: api
-    age_days: 30
-    paths:
-      - '$Recycle.Bin\*'
-  - id: BR-CHROME-CACHE
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache\**'
-  - id: BR-CHROME-CODE
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Code Cache\**'
-  - id: BR-CHROME-GPU
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\GPUCache\**'
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\GrShaderCache\**'
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\ShaderCache\**'
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\GraphiteDawnCache\**'
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\GPUPersistentCache\**'
-  - id: BR-CHROME-CRX
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\component_crx_cache\**'
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\extensions_crx_cache\**'
-  - id: BR-CHROME-MEDIA
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Media Cache\**'
-  - id: BR-CHROME-CRASH
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\Crashpad\**'
-  - id: BR-CHROME-METRICS
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\BrowserMetrics\*.pma'
-  - id: BR-CHROME-SWREP
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\SwReporter\**'
-  - id: BR-CHROME-OPT
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\Chrome\User Data\OptimizationHints\**'
-  - id: BR-EDGE-*
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Cache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Code Cache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\GPUCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Media Cache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\DawnGraphiteCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\DawnWebGPUCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\DawnCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\GrShaderCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\ShaderCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\GraphiteDawnCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\GPUPersistentCache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\component_crx_cache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\extensions_crx_cache\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\Crashpad\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\BrowserMetrics\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\SwReporter\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\OptimizationHints\**'
-      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\DeferredBrowserMetrics\**'
-  - id: BR-BRAVE-*
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Cache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Code Cache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\GPUCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Media Cache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\DawnGraphiteCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\DawnWebGPUCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\GrShaderCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\ShaderCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\GraphiteDawnCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\GPUPersistentCache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\component_crx_cache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\extensions_crx_cache\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\Crashpad\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\BrowserMetrics\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\SwReporter\**'
-      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\OptimizationHints\**'
-  - id: BR-VIVALDI-*
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Vivaldi\User Data\*\Cache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\*\Code Cache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\*\GPUCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\*\Media Cache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\*\DawnGraphiteCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\*\DawnWebGPUCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\GrShaderCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\ShaderCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\GraphiteDawnCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\GPUPersistentCache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\component_crx_cache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\extensions_crx_cache\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\Crashpad\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\BrowserMetrics\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\SwReporter\**'
-      - '%LOCALAPPDATA%\Vivaldi\User Data\OptimizationHints\**'
-  - id: BR-360-*
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\Cache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\Code Cache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\GPUCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\Media Cache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\DawnGraphiteCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\DawnWebGPUCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\GrShaderCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\ShaderCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\GraphiteDawnCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\GPUPersistentCache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\component_crx_cache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\extensions_crx_cache\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\Crashpad\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\BrowserMetrics\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\SwReporter\**'
-      - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\OptimizationHints\**'
-  - id: BR-QQ-*
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\Cache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\Code Cache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\GPUCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\Media Cache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\DawnGraphiteCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\DawnWebGPUCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\GrShaderCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\ShaderCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\GraphiteDawnCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\GPUPersistentCache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\component_crx_cache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\extensions_crx_cache\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\Crashpad\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\BrowserMetrics\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\SwReporter\**'
-      - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\OptimizationHints\**'
-  - id: BR-FF-CACHE
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2\**'
-  - id: BR-FF-STARTUP
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\startupCache\**'
-      - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\shader-cache\**'
-      - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\thumbnails\**'
-  - id: BR-FF-CRASH
-    domain: H
-    pack: browser
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Mozilla\Firefox\Crash Reports\**'
-      - '%APPDATA%\Mozilla\Firefox\Pending Pings\**'
-  - id: DEV-GRADLE-DAEMON
-    domain: I
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%USERPROFILE%\.gradle\daemon\**'
-  - id: DEV-CHOCO
-    domain: I
-    pack: dev
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\ProgramData\chocolatey\lib-bad\**'
-      - '%TEMP%\chocolatey\**'
-  - id: DEV-VSC-CACHE
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Code\Cache\**'
-      - '%APPDATA%\Code\CachedData\**'
-      - '%APPDATA%\Code\Code Cache\**'
-      - '%APPDATA%\Code\GPUCache\**'
-      - '%APPDATA%\Code\DawnGraphiteCache\**'
-  - id: DEV-VSC-LOGS
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Code\logs\**'
-  - id: DEV-VSC-CRASH
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Code\Crashpad\**'
-  - id: DEV-VSC-VSIX
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Code\CachedExtensionVSIXs\**'
-  - id: DEV-VS-CMC
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\VisualStudio\*\ComponentModelCache\**'
-  - id: DEV-VS-LOG
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%TEMP%\VSTest\**'
-      - '%TEMP%\VSGit*\**'
-      - '%LOCALAPPDATA%\Temp\VSFeedbackVSRTCLogs\**'
-  - id: DEV-DOTNET-TEMP
-    domain: J
-    pack: dev
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%TEMP%\.net\**'
-      - '%TEMP%\dotnet-diagnostic-*\**'
-  - id: APP-SLACK
-    domain: K
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Slack\Cache\**'
-      - '%APPDATA%\Slack\Code Cache\**'
-      - '%APPDATA%\Slack\GPUCache\**'
-      - '%APPDATA%\Slack\logs\**'
-  - id: APP-DISCORD
-    domain: K
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\discord\Cache\**'
-      - '%APPDATA%\discord\Code Cache\**'
-      - '%APPDATA%\discord\GPUCache\**'
-      - '%APPDATA%\discord\logs\**'
-  - id: APP-ZOOM
-    domain: K
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\Zoom\logs\**'
-      - '%LOCALAPPDATA%\Zoom\data\Cache\**'
-      - '%LOCALAPPDATA%\Zoom\data\Code Cache\**'
-      - '%LOCALAPPDATA%\Zoom\data\GPUCache\**'
-  - id: APP-OFFICE-ROAM
-    domain: K
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\Outlook\RoamCache\**'
-  - id: APP-OFFICE-LOCK
-    domain: K
-    pack: app
-    scope: user
-    resolver: known_folders
-    executor: api
-    age_days: 7
-    paths:
-      - '~$*.docx'
-      - '~$*.xlsx'
-      - '~$*.pptx'
-      - '~$*.xlsm'
-  - id: APP-PDF-CACHE
-    domain: K
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Adobe\Acrobat\*\Cache\**'
-  - id: APP-ADOBE-SCRATCH
-    domain: L
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Temp\Adobe\**'
-  - id: APP-OBS-LOG
-    domain: L
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%APPDATA%\obs-studio\logs\**'
-  - id: APP-STEAM-DL
-    domain: L
-    pack: app
-    scope: user
-    resolver: steam_libraries
-    executor: api
-    age_days: 7
-    paths:
-      - 'steamapps\downloading\**'
-      - 'steamapps\temp\**'
-  - id: APP-BNET
-    domain: L
-    pack: app
-    scope: machine
-    executor: file
-    age_days: 7
-    paths:
-      - 'C:\ProgramData\Battle.net\Agent\*\Logs\**'
-  - id: UWP-TEMPSTATE
-    domain: N
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Packages\*\TempState\**'
-  - id: UWP-AC-TEMP
-    domain: N
-    pack: app
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Packages\*\AC\Temp\**'
-  - id: CLOUD-ONEDRIVE-LOG
-    domain: P
-    pack: cloud
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Microsoft\OneDrive\logs\**'
-      - '%LOCALAPPDATA%\Microsoft\OneDrive\setup\**'
-  - id: CLOUD-ONEDRIVE-TMP
-    domain: P
-    pack: cloud
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%USERPROFILE%\OneDrive\.849C9593-D756-4E56-8D6E-42412F2A707B\**'
-  - id: CLOUD-GDRIVE-LOG
-    domain: P
-    pack: cloud
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Google\DriveFS\Logs\**'
-  - id: CLOUD-DROPBOX-LOG
-    domain: P
-    pack: cloud
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%LOCALAPPDATA%\Dropbox\instance*\logs\**'
-  - id: VIRT-VBOX-LOG
-    domain: Q
-    pack: virt
-    scope: user
-    executor: file
-    age_days: 7
-    paths:
-      - '%USERPROFILE%\VirtualBox VMs\*\Logs\**'
+- id: SYS-TEMP-USER
+  domain: A
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Temp\**'
+  - '%TEMP%\**'
+  keep:
+  - '**/*.lock'
+  - clr-debug-pipe*
+  - dotnet-diagnostic-*
+- id: SYS-TEMP-MACHINE
+  domain: A
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\Temp\**'
+  keep:
+  - '**/*.lock'
+- id: SYS-TEMP-SVC
+  domain: A
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\SystemTemp\**'
+  keep:
+  - '**/*.lock'
+- id: SYS-TEMP-SYSTEM
+  domain: A
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\System32\config\systemprofile\AppData\Local\Temp\**'
+  keep:
+  - '**/*.lock'
+- id: SYS-TEMP-NETSVC
+  domain: A
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\ServiceProfiles\NetworkService\AppData\Local\Temp\**'
+  keep:
+  - '**/*.lock'
+- id: SYS-TEMP-LOCALSVC
+  domain: A
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\ServiceProfiles\LocalService\AppData\Local\Temp\**'
+  keep:
+  - '**/*.lock'
+- id: SYS-TEMP-BOOST
+  domain: A
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\ProgramData\boost_interprocess\**'
+- id: WIN-UPD-DOWNLOAD
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\SoftwareDistribution\Download\**'
+- id: WIN-UPD-DO
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\SoftwareDistribution\DeliveryOptimization\**'
+- id: WIN-UPD-DO2
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache\**'
+- id: WIN-UPD-BT
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 30
+  paths:
+  - 'C:\$WINDOWS.~BT\**'
+- id: WIN-UPD-WS
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 30
+  paths:
+  - 'C:\$WINDOWS.~WS\**'
+- id: WIN-UPD-REAGENT
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 30
+  paths:
+  - 'C:\$WinREAgent\**'
+- id: WIN-UPD-PANTHER
+  domain: B
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\Panther\**'
+- id: WIN-LOG-CBS
+  domain: C
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 1
+  paths:
+  - 'C:\Windows\Logs\CBS\CBS.log'
+- id: WIN-LOG-DISM
+  domain: C
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 1
+  paths:
+  - 'C:\Windows\Logs\DISM\dism.log'
+- id: WIN-LOG-WU
+  domain: C
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 3
+  paths:
+  - 'C:\Windows\Logs\WindowsUpdate\*.etl'
+- id: WIN-LOG-MOSETUP
+  domain: C
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\Logs\MoSetup\*.log'
+- id: WIN-LOG-SIH
+  domain: C
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\Logs\SIH\*.log'
+- id: WIN-LOG-IIS
+  domain: C
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\inetpub\logs\LogFiles\**'
+- id: WIN-CRASH-MEMORY
+  domain: D
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\MEMORY.DMP'
+- id: WIN-CRASH-MINIDUMP
+  domain: D
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\Minidump\*.dmp'
+- id: WIN-CRASH-LIVE
+  domain: D
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\Windows\LiveKernelReports\**\*.dmp'
+- id: WIN-CRASH-WER-MACHINE
+  domain: D
+  pack: core
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\ProgramData\Microsoft\Windows\WER\ReportQueue\**'
+  - 'C:\ProgramData\Microsoft\Windows\WER\ReportArchive\**'
+  - 'C:\ProgramData\Microsoft\Windows\WER\Temp\**'
+- id: WIN-CRASH-WER-USER
+  domain: D
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Windows\WER\ReportQueue\**'
+  - '%LOCALAPPDATA%\Microsoft\Windows\WER\ReportArchive\**'
+  - '%LOCALAPPDATA%\Microsoft\Windows\WER\Temp\**'
+- id: WIN-CRASH-USERDUMPS
+  domain: D
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\CrashDumps\*.dmp'
+- id: WIN-CACHE-THUMB
+  domain: E
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db'
+- id: WIN-CACHE-ICON
+  domain: E
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db'
+- id: WIN-CACHE-THUMBDEL
+  domain: E
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Windows\Explorer\ThumbCacheToDelete\**'
+- id: WIN-CACHE-INET
+  domain: E
+  pack: core
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Windows\INetCache\**'
+- id: WIN-POL-RECYCLE
+  domain: G
+  pack: core
+  scope: user
+  resolver: fixed_volumes
+  executor: api_recycle
+  age_days: 30
+  paths:
+  - '$Recycle.Bin\*'
+- id: BR-CHROME-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-CODE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Code Cache\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-GPU
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\*\GPUCache\**'
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\GrShaderCache\**'
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\ShaderCache\**'
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\GraphiteDawnCache\**'
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\GPUPersistentCache\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-CRX
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\component_crx_cache\**'
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\extensions_crx_cache\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-MEDIA
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Media Cache\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-CRASH
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\Crashpad\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-METRICS
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\BrowserMetrics\*.pma'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-SWREP
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\SwReporter\**'
+  owner_process:
+  - chrome.exe
+- id: BR-CHROME-OPT
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\Chrome\User Data\OptimizationHints\**'
+  owner_process:
+  - chrome.exe
+- id: BR-EDGE-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Cache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Code Cache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\GPUCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Media Cache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\DawnGraphiteCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\DawnWebGPUCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\DawnCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\GrShaderCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\ShaderCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\GraphiteDawnCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\GPUPersistentCache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\component_crx_cache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\extensions_crx_cache\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\Crashpad\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\BrowserMetrics\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\SwReporter\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\OptimizationHints\**'
+  - '%LOCALAPPDATA%\Microsoft\Edge\User Data\DeferredBrowserMetrics\**'
+  owner_process:
+  - msedge.exe
+- id: BR-BRAVE-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Cache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Code Cache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\GPUCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Media Cache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\DawnGraphiteCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\DawnWebGPUCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\GrShaderCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\ShaderCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\GraphiteDawnCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\GPUPersistentCache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\component_crx_cache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\extensions_crx_cache\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\Crashpad\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\BrowserMetrics\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\SwReporter\**'
+  - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\OptimizationHints\**'
+  owner_process:
+  - brave.exe
+- id: BR-VIVALDI-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Vivaldi\User Data\*\Cache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\*\Code Cache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\*\GPUCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\*\Media Cache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\*\DawnGraphiteCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\*\DawnWebGPUCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\GrShaderCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\ShaderCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\GraphiteDawnCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\GPUPersistentCache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\component_crx_cache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\extensions_crx_cache\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\Crashpad\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\BrowserMetrics\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\SwReporter\**'
+  - '%LOCALAPPDATA%\Vivaldi\User Data\OptimizationHints\**'
+  owner_process:
+  - vivaldi.exe
+- id: BR-360-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\Cache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\Code Cache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\GPUCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\Media Cache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\DawnGraphiteCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\*\DawnWebGPUCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\GrShaderCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\ShaderCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\GraphiteDawnCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\GPUPersistentCache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\component_crx_cache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\extensions_crx_cache\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\Crashpad\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\BrowserMetrics\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\SwReporter\**'
+  - '%LOCALAPPDATA%\360Chrome\Chrome\User Data\OptimizationHints\**'
+  owner_process:
+  - 360chrome.exe
+- id: BR-QQ-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\Cache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\Code Cache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\GPUCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\Media Cache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\DawnGraphiteCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\*\DawnWebGPUCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\GrShaderCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\ShaderCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\GraphiteDawnCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\GPUPersistentCache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\component_crx_cache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\extensions_crx_cache\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\Crashpad\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\BrowserMetrics\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\SwReporter\**'
+  - '%LOCALAPPDATA%\Tencent\QQBrowser\User Data\OptimizationHints\**'
+  owner_process:
+  - QQBrowser.exe
+- id: BR-FF-CACHE
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2\**'
+  owner_process:
+  - firefox.exe
+- id: BR-FF-STARTUP
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\startupCache\**'
+  - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\shader-cache\**'
+  - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\thumbnails\**'
+  owner_process:
+  - firefox.exe
+- id: BR-FF-CRASH
+  domain: H
+  pack: browser
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Mozilla\Firefox\Crash Reports\**'
+  - '%APPDATA%\Mozilla\Firefox\Pending Pings\**'
+  owner_process:
+  - firefox.exe
+- id: DEV-GRADLE-DAEMON
+  domain: I
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%USERPROFILE%\.gradle\daemon\**'
+- id: DEV-CHOCO
+  domain: I
+  pack: dev
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\ProgramData\chocolatey\lib-bad\**'
+  - '%TEMP%\chocolatey\**'
+- id: DEV-VSC-CACHE
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Code\Cache\**'
+  - '%APPDATA%\Code\CachedData\**'
+  - '%APPDATA%\Code\Code Cache\**'
+  - '%APPDATA%\Code\GPUCache\**'
+  - '%APPDATA%\Code\DawnGraphiteCache\**'
+  owner_process:
+  - Code.exe
+- id: DEV-VSC-LOGS
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Code\logs\**'
+  owner_process:
+  - Code.exe
+- id: DEV-VSC-CRASH
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Code\Crashpad\**'
+  owner_process:
+  - Code.exe
+- id: DEV-VSC-VSIX
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Code\CachedExtensionVSIXs\**'
+  owner_process:
+  - Code.exe
+- id: DEV-VS-CMC
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\VisualStudio\*\ComponentModelCache\**'
+  owner_process:
+  - devenv.exe
+- id: DEV-VS-LOG
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%TEMP%\VSTest\**'
+  - '%TEMP%\VSGit*\**'
+  - '%LOCALAPPDATA%\Temp\VSFeedbackVSRTCLogs\**'
+- id: DEV-DOTNET-TEMP
+  domain: J
+  pack: dev
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%TEMP%\.net\**'
+  - '%TEMP%\dotnet-diagnostic-*\**'
+- id: APP-SLACK
+  domain: K
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Slack\Cache\**'
+  - '%APPDATA%\Slack\Code Cache\**'
+  - '%APPDATA%\Slack\GPUCache\**'
+  - '%APPDATA%\Slack\logs\**'
+  owner_process:
+  - slack.exe
+- id: APP-DISCORD
+  domain: K
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\discord\Cache\**'
+  - '%APPDATA%\discord\Code Cache\**'
+  - '%APPDATA%\discord\GPUCache\**'
+  - '%APPDATA%\discord\logs\**'
+  owner_process:
+  - Discord.exe
+- id: APP-ZOOM
+  domain: K
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\Zoom\logs\**'
+  - '%LOCALAPPDATA%\Zoom\data\Cache\**'
+  - '%LOCALAPPDATA%\Zoom\data\Code Cache\**'
+  - '%LOCALAPPDATA%\Zoom\data\GPUCache\**'
+  owner_process:
+  - Zoom.exe
+- id: APP-OFFICE-ROAM
+  domain: K
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\Outlook\RoamCache\**'
+  owner_process:
+  - OUTLOOK.EXE
+- id: APP-OFFICE-LOCK
+  domain: K
+  pack: app
+  scope: user
+  resolver: known_folders
+  executor: file
+  age_days: 7
+  paths:
+  - '~$*.docx'
+  - '~$*.xlsx'
+  - '~$*.pptx'
+  - '~$*.xlsm'
+  owner_process:
+  - WINWORD.EXE
+  - EXCEL.EXE
+  - POWERPNT.EXE
+- id: APP-PDF-CACHE
+  domain: K
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Adobe\Acrobat\*\Cache\**'
+  owner_process:
+  - Acrobat.exe
+- id: APP-ADOBE-SCRATCH
+  domain: L
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Temp\Adobe\**'
+- id: APP-OBS-LOG
+  domain: L
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%APPDATA%\obs-studio\logs\**'
+  owner_process:
+  - obs64.exe
+- id: APP-STEAM-DL
+  domain: L
+  pack: app
+  scope: user
+  resolver: steam_libraries
+  executor: file
+  age_days: 7
+  paths:
+  - 'steamapps\downloading\**'
+  - 'steamapps\temp\**'
+  owner_process:
+  - steam.exe
+- id: APP-BNET
+  domain: L
+  pack: app
+  scope: machine
+  executor: file
+  age_days: 7
+  paths:
+  - 'C:\ProgramData\Battle.net\Agent\*\Logs\**'
+  owner_process:
+  - Agent.exe
+  - Battle.net.exe
+- id: UWP-TEMPSTATE
+  domain: N
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Packages\*\TempState\**'
+- id: UWP-AC-TEMP
+  domain: N
+  pack: app
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Packages\*\AC\Temp\**'
+- id: CLOUD-ONEDRIVE-LOG
+  domain: P
+  pack: cloud
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Microsoft\OneDrive\logs\**'
+  - '%LOCALAPPDATA%\Microsoft\OneDrive\setup\**'
+  owner_process:
+  - OneDrive.exe
+- id: CLOUD-ONEDRIVE-TMP
+  domain: P
+  pack: cloud
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%USERPROFILE%\OneDrive\.849C9593-D756-4E56-8D6E-42412F2A707B\**'
+  owner_process:
+  - OneDrive.exe
+- id: CLOUD-GDRIVE-LOG
+  domain: P
+  pack: cloud
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Google\DriveFS\Logs\**'
+  owner_process:
+  - GoogleDriveFS.exe
+- id: CLOUD-DROPBOX-LOG
+  domain: P
+  pack: cloud
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%LOCALAPPDATA%\Dropbox\instance*\logs\**'
+  owner_process:
+  - Dropbox.exe
+- id: VIRT-VBOX-LOG
+  domain: Q
+  pack: virt
+  scope: user
+  executor: file
+  age_days: 7
+  paths:
+  - '%USERPROFILE%\VirtualBox VMs\*\Logs\**'
+  owner_process:
+  - VirtualBox.exe
